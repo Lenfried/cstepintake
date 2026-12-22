@@ -28,4 +28,4 @@ myst:
 ## Turn on CSTEP
 
 CSTEP is off by default. To turn it on, open `portal_setup` at http://localhost:8080/Plone/portal_setup,
-go to the **Import** tab, and import the profile "c_step_intake: CSTEP applications".
+go to the **Import** tab, and import the profile `c_step_intake: CSTEP applications`.

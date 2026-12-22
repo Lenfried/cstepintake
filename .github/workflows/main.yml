@@ -38,7 +38,9 @@ jobs:
     needs:
         - config
     with:
-      python-version: ${{ needs.config.outputs.python-version }}
+      # Not the config default (3.14): docs/pyproject.toml requires <3.14,
+      # and Read the Docs (.readthedocs.yml) builds with 3.13.
+      python-version: "3.13"
     if: ${{ needs.config.outputs.docs == 'true' }}
   frontend:
     uses: ./.github/workflows/frontend.yml
