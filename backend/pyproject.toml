@@ -513,7 +513,8 @@ constraint-dependencies = [
 ]
 
 [tool.uv.sources]
-c-step-intake-core = {path = "sources/c-step-intake-core", editable = true}  # managed by mxdev
+# The intake add-on lives in this repository; see docs/docs/concepts/intake-add-on.md.
+c-step-intake-core = {path = "packages/c-step-intake-core", editable = true}
 [tool.hatch.version]
 path = "src/c/step/intake/__init__.py"
 
@@ -573,6 +574,9 @@ showcontent = true
 
 [tool.ruff]
 target-version = "py313"
+# The intake add-on came from its own repository with flake8/isort style;
+# bring it under these rules in a change of its own, then drop this line.
+extend-exclude = ["packages/c-step-intake-core"]
 line-length = 88
 fix = true
 lint.select = [

@@ -1,0 +1,1 @@
+The intake add-on is now part of this repository, merged in with its history: the backend code is in `backend/packages/c-step-intake-core` and the Volto add-on in `frontend/packages/volto-c-step-intake-core`. Nothing has to be cloned into `backend/sources` any more, and `make backend-test` runs the add-on's tests too.

@@ -635,7 +635,7 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "c-step-intake-core", editable = "sources/c-step-intake-core" },
+    { name = "c-step-intake-core", editable = "packages/c-step-intake-core" },
     { name = "plone-api" },
     { name = "plone-restapi" },
     { name = "plone-volto" },
@@ -661,7 +661,7 @@ test = [
 [[package]]
 name = "c-step-intake-core"
 version = "1.0.0a1"
-source = { editable = "sources/c-step-intake-core" }
+source = { editable = "packages/c-step-intake-core" }
 dependencies = [
     { name = "plone-api" },
     { name = "plone-app-dexterity" },

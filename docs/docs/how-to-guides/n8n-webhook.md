@@ -18,7 +18,7 @@ It is sent after the change is saved, and if n8n is down the decision still goes
 An accept is saved only once the student's row is in the database ([database write](database-write.md));
 if that insert fails, the accept is undone and nothing is posted.
 The n8n workflow must not insert the student itself.
-The add-on's README has the payload format.
+The add-on's [README](https://github.com/Lenfried/cstepintake/blob/main/backend/packages/c-step-intake-core/README.rst) has the payload format.
 
 ## The three settings
 

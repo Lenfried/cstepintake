@@ -10,6 +10,12 @@ is turned on by applying a separate profile (see `Enabling CSTEP`_).
 - ``cstep_application`` -- Collegiate Science and Technology Entry Program,
   enrolled college students.
 
+This add-on is part of the `cstepintake <https://github.com/Lenfried/cstepintake>`_
+Plone project: the backend code is in ``backend/packages/c-step-intake-core``
+and the Volto add-on in ``frontend/packages/volto-c-step-intake-core``. It was
+a separate repository, Lenfried/c-step-intake, until it was merged in with its
+history.
+
 Both types share the applicant identity and household fields through
 behaviors, and both are bound to a single ``step-cstep-application`` workflow.
 
@@ -216,7 +222,7 @@ Do these **before** applying the profile in production:
    currently only checks completeness and sends every complete application
    to ``manual_review``. Record the CSTEP-specific questions and answers in
    ``docs/eligibility_rules.md``.
-5. **Re-run the full suite** (``zope-testrunner --all --test-path=src``). The
+5. **Re-run the full suite** (``make backend-test`` in the project). The
    test layer applies both profiles, so CSTEP coverage is already included.
 6. **Check the role map.** ``profiles/default/rolemap.xml`` already grants
    ``c_step_intake: Add CSTEP Application``. Confirm the roles are right for
@@ -243,18 +249,18 @@ one page, each under its own heading, instead of as tabs.
 - **Classic UI:** ``browser/forms.py`` sets ``enable_form_tabbing = False``.
 - **Volto:** the classic setting does not reach Volto, which builds its forms
   from the ``@types`` schema and draws tabs whenever there is more than one
-  fieldset. The Volto add-on in ``frontend/`` (``volto-c-step-intake-core``)
+  fieldset. The Volto add-on ``volto-c-step-intake-core`` (in the project's
+  ``frontend/packages/volto-c-step-intake-core``)
   rewrites the schema of these two types as it arrives: it merges the
   fieldsets into one and puts a read-only heading field at the start of each
   former fieldset. The backend schema is unchanged.
 
-To use the Volto add-on, add ``volto-c-step-intake-core`` to the Volto
-project's workspace and to its ``addons`` list. The type list is the setting
+The project's Volto workspace and its ``addons`` list already include it.
+The type list is the setting
 ``config.settings.cStepIntakeSinglePageFormTypes``. Its tests are plain
-vitest and need no Volto install::
+vitest, run from the project's ``frontend`` folder::
 
-    cd frontend
-    npx vitest run
+    pnpm --filter volto-c-step-intake-core exec vitest run
 
 
 STEP school list
@@ -325,37 +331,25 @@ the rules version.
 Development
 ===========
 
-Use **Python 3.11**. The add-on targets Plone 6.0, whose pinned dependency set
-predates the newest interpreters: on Python 3.14 the ``RestrictedPython``
-version that Plone 6.0 pins has no build, and the install fails outright.
+The add-on runs in the cstepintake project's backend environment (Plone 6.2,
+Python 3.13). From the project's ``backend`` folder::
 
-::
+    make install
 
-    py -3.11 -m venv .venv
-    .venv\Scripts\pip install -e ".[test]" -c constraints.txt
+    # this project's tests, then this add-on's
+    make test
 
-    # full suite -- 54 tests, including the in-memory Plone site fixture
-    zope-testrunner --all --test-path=src
+    # only this add-on's tests
+    uv run pytest packages/c-step-intake-core/src/c_step_intake/tests -q
 
     # just the Plone-free tests: rules, field map, schema coverage
-    python -m unittest c_step_intake.tests.test_eligibility_rules c_step_intake.tests.test_field_map c_step_intake.tests.test_schema_coverage
-
-    flake8 src
+    uv run python -m unittest c_step_intake.tests.test_eligibility_rules c_step_intake.tests.test_field_map c_step_intake.tests.test_schema_coverage
 
 The integration tests build a real Plone site in an in-memory ZODB, apply the
 ``c_step_intake:default`` profile and exercise the actual workflow, permissions
 and event handler. Fixture setup costs a few seconds; the tests themselves run
 in well under a second.
 
-Known tooling gaps
-------------------
-
-``tox -e unit`` and ``tox -e lint`` both fail on current tooling, for reasons
-unrelated to the code. Use the direct commands above until they are fixed.
-
-- ``tox.ini`` sets ``deps = -cconstraints.txt``. tox runs the deps step as its
-  own ``pip install -c constraints.txt`` with nothing to install, which pip
-  rejects. Moving the constraint onto ``install_command`` fixes it.
-- ``setup.cfg`` sets ``not_skip``, an isort 4 option that isort 5 refuses to
-  start with. The tree is also still formatted to isort 4's conventions, so
-  re-running a modern isort would rewrite most files.
+The code still follows the flake8 and isort style of its old repository
+(``setup.cfg``), so the project's Ruff configuration excludes this folder
+until it is converted in a change of its own.

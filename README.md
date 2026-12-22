@@ -2,7 +2,7 @@
 
 [![Built with Cookieplone](https://img.shields.io/badge/built%20with-Cookieplone-0083be.svg?logo=cookiecutter)](https://github.com/plone/cookieplone-templates/)
 [![Black code style](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![CI](https://github.com/Lenfried/c-step-intake/actions/workflows/main.yml/badge.svg)](https://github.com/Lenfried/c-step-intake/actions/workflows/main.yml)
+[![CI](https://github.com/Lenfried/cstepintake/actions/workflows/main.yml/badge.svg)](https://github.com/Lenfried/cstepintake/actions/workflows/main.yml)
 
 A new project using Plone 6.
 
@@ -28,14 +28,8 @@ A new project using Plone 6.
     cd c-step-intake
     ```
 
-2.  Check out the intake add-on into `backend/sources` (see [Intake add-on](#intake-add-on)).
-    This step is manual: nothing else fetches the add-on.
-
-    ```shell
-    git clone git@github.com:Lenfried/c-step-intake.git backend/sources/c-step-intake-core
-    ```
-
-3.  Install this code base.
+2.  Install this code base. The intake add-on is part of this repository, so there is nothing else to fetch.
+    On Linux, install `libpq-dev` and `python3-dev` first: the add-on's `psycopg2` dependency compiles against them.
 
     ```shell
     make install
@@ -66,14 +60,17 @@ Voila! Your Plone site should be live and kicking!
 
 ## Intake add-on
 
-The STEP/CSTEP application intake lives in a separate add-on,
-[Lenfried/c-step-intake](https://github.com/Lenfried/c-step-intake) (Python package `c_step_intake`),
-checked out at `backend/sources/c-step-intake-core`. That folder is gitignored, so the add-on's code is not in this repository.
-[The intake add-on](./docs/docs/concepts/intake-add-on.md) explains how it is wired in and why.
+The STEP/CSTEP application intake is a Plone add-on (Python package `c_step_intake`) that lives in this repository:
 
-> **Warning:** CI and the Docker image builds currently fail, because a fresh clone has no add-on checkout.
-> `make build-images`, `make stack-create-site` and `make stack-start` do not work yet.
-> See [Docker images and CI status](./docs/docs/reference/docker-and-ci-status.md) for the cause and the fix.
+- **Backend:** [`backend/packages/c-step-intake-core`](./backend/packages/c-step-intake-core)
+- **Volto:** [`frontend/packages/volto-c-step-intake-core`](./frontend/packages/volto-c-step-intake-core)
+
+It used to be a separate repository, [Lenfried/c-step-intake](https://github.com/Lenfried/c-step-intake),
+and was merged in with its history (`git log -- backend/packages/c-step-intake-core` shows it).
+[The intake add-on](./docs/docs/concepts/intake-add-on.md) explains how it is wired in.
+
+> **Note:** the Docker images have not been built since the add-on moved in, and `make install` has a separate problem
+> with the latest mxdev. See [Docker images and CI status](./docs/docs/reference/docker-and-ci-status.md).
 
 ### What the add-on does
 
@@ -93,35 +90,31 @@ checked out at `backend/sources/c-step-intake-core`. That folder is gitignored, 
   If the insert fails, the accept is undone: [Set up the database write on acceptance](./docs/docs/how-to-guides/database-write.md).
 
 To submit and decide a test application, see [Try the application intake in Plone](./docs/docs/how-to-guides/try-it-in-plone.md).
-The add-on's own README and its `docs/` folder have the details.
+The add-on's [README](./backend/packages/c-step-intake-core/README.rst) and its
+[`docs/`](./backend/packages/c-step-intake-core/docs) folder have the details.
 
-### Update the add-on
+### Work on the add-on
 
-Pull the add-on's `master`:
+Change it here, on a branch of this repository, like any other code: an add-on change and the project changes it needs
+(a new dependency in `backend/uv.lock`, an environment variable in the Compose files, docs) go in the same pull request.
 
-```shell
-cd backend/sources/c-step-intake-core
-git switch master
-git pull
-```
-
-Work on the add-on happens on a branch in its own repository, merged into `master` by pull request.
-Everything this project needs is in `master`, so no project-specific branch is kept.
-
-Code changes take effect without reinstalling. If upstream adds GenericSetup files, such as a new
+Code changes take effect without reinstalling. If the add-on adds GenericSetup files, such as a new
 `registry.xml`, existing sites need that import step re-run in `portal_setup`, or the site recreated.
 When the add-on ships an upgrade step (the profile version in its `metadata.xml` goes up, as with 1001 for the n8n webhook),
 run it from Site Setup → Add-ons instead.
 
+The add-on's code still follows its original flake8 and isort style, so `backend/pyproject.toml` excludes it from Ruff
+until it is converted in a change of its own.
+
 ### Test the add-on
 
-Run the add-on's tests from `backend`:
+`make backend-test` runs this project's tests in `backend/tests`, then the add-on's tests.
+The two run as separate pytest sessions: this project's `tests/conftest.py` loads pytest-plone,
+whose layer fixtures the add-on's tests cannot use. To run only the add-on's tests, from `backend`:
 
 ```shell
-.venv/bin/python -m pytest sources/c-step-intake-core/src/c_step_intake/tests -q
+uv run pytest packages/c-step-intake-core/src/c_step_intake/tests -q
 ```
-
-`make backend-test` runs only this project's tests in `backend/tests`, not the add-on's.
 
 Run the Volto add-on's tests from `frontend`:
 
@@ -131,7 +124,7 @@ pnpm --filter volto-c-step-intake-core exec vitest run
 
 ### Local Stack Deployment
 
-> **Note:** this does not work yet; see the warning under [Intake add-on](#intake-add-on).
+> **Note:** this has not been tried since the add-on moved into this repository; see the note under [Intake add-on](#intake-add-on).
 
 Deploy a local Docker Compose environment that includes the following.
 

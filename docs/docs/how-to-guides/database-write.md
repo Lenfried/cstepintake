@@ -13,7 +13,7 @@ When an application is **accepted**, the add-on inserts the student's row into t
 `step_student` for STEP, and `cstep_student` for CSTEP once that table exists.
 It never updates a row that is already there: the insert is
 `INSERT ... ON CONFLICT (student_id) DO NOTHING`, so reopening and accepting again leaves the row as it was.
-Which form field goes in which column is in the add-on's `docs/field_mapping.md`.
+Which form field goes in which column is in the add-on's [`docs/field_mapping.md`](https://github.com/Lenfried/cstepintake/blob/main/backend/packages/c-step-intake-core/docs/field_mapping.md).
 
 The insert is part of the same save as the accept. If the database cannot be reached, refuses the row,
 or fails to commit it, the accept is undone: the application stays in **Manual review**,

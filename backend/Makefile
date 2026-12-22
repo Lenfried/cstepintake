@@ -157,13 +157,20 @@ i18n: $(VENV_FOLDER) ## Update locales
 ############################################
 # Tests
 ############################################
+# The intake add-on's tests run in a session of their own: this project's
+# tests/conftest.py loads pytest-plone, whose layer fixtures the add-on's
+# unittest-style tests cannot use.
+ADDON_TESTS := packages/c-step-intake-core/src/c_step_intake/tests
+
 .PHONY: test
 test: $(VENV_FOLDER) ## run tests
 	@uv run pytest
+	@uv run pytest $(ADDON_TESTS)
 
 .PHONY: test-coverage
 test-coverage: $(VENV_FOLDER) ## run tests with coverage
 	@uv run pytest --cov=$(PACKAGE_NAME) --cov-report term-missing
+	@uv run pytest $(ADDON_TESTS) --cov=c_step_intake --cov-report term-missing
 
 ############################################
 # Container images

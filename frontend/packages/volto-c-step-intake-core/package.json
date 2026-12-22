@@ -11,11 +11,11 @@
     "react"
   ],
   "author": "York College CUNY",
-  "homepage": "https://github.com/Lenfried/c-step-intake#readme",
+  "homepage": "https://github.com/Lenfried/cstepintake#readme",
   "repository": {
     "type": "git",
-    "url": "git@github.com:Lenfried/c-step-intake",
-    "directory": "frontend"
+    "url": "git@github.com:Lenfried/cstepintake",
+    "directory": "frontend/packages/volto-c-step-intake-core"
   },
   "scripts": {
     "test": "vitest run"
