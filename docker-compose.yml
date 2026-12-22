@@ -61,6 +61,10 @@ services:
       # Shared secret for the n8n staff-decision webhook. Set it in .env
       # (git-ignored); it must match the n8n "X-STEP-Token" credential.
       C_STEP_INTAKE_N8N_WEBHOOK_TOKEN: ${C_STEP_INTAKE_N8N_WEBHOOK_TOKEN:-}
+      # Connection string for the STEP student database (not this stack's
+      # Plone database). Accepting an application inserts its row there.
+      # Set it in .env; empty turns the write off.
+      C_STEP_INTAKE_DB_DSN: ${C_STEP_INTAKE_DB_DSN:-}
     volumes:
       - vol-site-data:/data
     labels:

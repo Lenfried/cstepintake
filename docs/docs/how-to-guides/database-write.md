@@ -1,0 +1,87 @@
+---
+myst:
+  html_meta:
+    "description": "Connect Plone to the STEP student database, which gets a row for each accepted application"
+    "property=og:description": "Connect Plone to the STEP student database, which gets a row for each accepted application"
+    "property=og:title": "Set up the database write on acceptance"
+    "keywords": "Plone, c-step-intake, PostgreSQL, step_student"
+---
+
+# Set up the database write on acceptance
+
+When an application is **accepted**, the add-on inserts the student's row into the program's table:
+`step_student` for STEP, and `cstep_student` for CSTEP once that table exists.
+It never updates a row that is already there: the insert is
+`INSERT ... ON CONFLICT (student_id) DO NOTHING`, so reopening and accepting again leaves the row as it was.
+Which form field goes in which column is in the add-on's `docs/field_mapping.md`.
+
+The insert is part of the same save as the accept. If the database cannot be reached, refuses the row,
+or fails to commit it, the accept is undone: the application stays in **Manual review**,
+the staff member sees an error and can try again, and nothing is posted to the [n8n webhook](n8n-webhook.md).
+An accepted application therefore always has a row.
+
+Failures are logged with the application's path, the table and the PostgreSQL error code and column,
+never the error text, which can quote applicant data.
+
+## What has to be in place
+
+| Piece | Where | Value |
+|---|---|---|
+| Connection string | Environment variable `C_STEP_INTAKE_DB_DSN` on the backend | A libpq connection string, for example `postgresql://intake_writer:PASSWORD@db.example.edu/step`. Empty turns the write off. |
+| Database user | The student database | A user that can `INSERT` on `step_student` and nothing else |
+| Table | The student database | `student_id` is the primary key or has a unique constraint. `zip_code` is `text`. `program_status` and `exit_date` allow nulls or have defaults, because Plone never writes them. |
+
+If the connection string is not set, accepts still go through, without a row, and a warning is logged on every accept.
+Production must set it.
+
+Until `zip_code` is changed from `integer` to `text`, an application with a ZIP+4 cannot be accepted,
+and a leading zero (`06390`) is silently dropped.
+
+## Where the connection string is set
+
+It contains a password, so it is never committed.
+
+- **Docker Compose:** [`docker-compose.yml`](https://github.com/Lenfried/cstepintake/blob/main/docker-compose.yml) and
+  [`devops/stacks/c-step-intake.example.com.yml`](https://github.com/Lenfried/cstepintake/blob/main/devops/stacks/c-step-intake.example.com.yml)
+  pass the variable to the backend container. Locally, put it in the git-ignored `.env` file next to `docker-compose.yml`.
+  It points at the student database, not the stack's own PostgreSQL that stores the Plone site.
+- **Backend without Docker:** `make backend-start` does not read `.env`. Load it first:
+
+  ```shell
+  set -a; source .env; set +a
+  make backend-start
+  ```
+
+The backend must be able to reach the database over the network. The add-on waits at most 5 seconds to connect
+and 5 seconds for the insert, because the staff member's click waits for it.
+
+## Test it against a development database
+
+Use a separate development **database** whose table has the same name and structure as the real one.
+`--schema-only` copies the columns, constraints and defaults without any student data:
+
+```shell
+createdb step_dev
+pg_dump --schema-only --table=step_student "<real database>" | psql step_dev
+```
+
+Point `C_STEP_INTAKE_DB_DSN` at `step_dev`. Plone then writes to the same table name as in production,
+so nothing changes between development and production except the connection string.
+
+Use a database rather than a schema in the same database: the add-on currently replaces any `options=`
+in the connection string, so a `search_path` set there has no effect.
+
+Then, in a local site:
+
+1. Accept a test application, and check that one row appeared with a dashed `student_id` and today's `accepted_date`.
+2. Reopen it and accept it again. The row should not change.
+3. Stop the database, or set a wrong password, and accept another application. The accept should fail,
+   the application should stay in **Manual review**, and n8n should not be called.
+
+Give test applicants an address such as `@example.edu`, so their rows are easy to find and delete.
+
+## The PostgreSQL driver
+
+The add-on depends on `psycopg2`, the same package the backend image already builds for RelStorage.
+On Windows and macOS `make install` gets a prebuilt wheel. On Linux it compiles `psycopg2`,
+which needs the PostgreSQL client headers and Python headers, for example `libpq-dev` and `python3-dev` on Debian and Ubuntu.

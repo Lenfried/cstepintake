@@ -89,6 +89,8 @@ checked out at `backend/sources/c-step-intake-core`. That folder is gitignored, 
 - **New-application email** to staff: [Set up the new-application email](./docs/docs/how-to-guides/new-application-email.md).
 - **Staff-decision webhook:** accept, reject and request-more-information decisions are posted to n8n,
   which emails the student and staff: [Set up the staff-decision webhook to n8n](./docs/docs/how-to-guides/n8n-webhook.md).
+- **Database write on acceptance:** accepting an application inserts the student's row into `step_student`.
+  If the insert fails, the accept is undone: [Set up the database write on acceptance](./docs/docs/how-to-guides/database-write.md).
 
 To submit and decide a test application, see [Try the application intake in Plone](./docs/docs/how-to-guides/try-it-in-plone.md).
 The add-on's own README and its `docs/` folder have the details.
@@ -154,6 +156,7 @@ More documentation is in [`docs/docs/`](./docs/docs/):
 - [Try the application intake in Plone](./docs/docs/how-to-guides/try-it-in-plone.md)
 - [Set up the new-application email](./docs/docs/how-to-guides/new-application-email.md)
 - [Set up the staff-decision webhook to n8n](./docs/docs/how-to-guides/n8n-webhook.md)
+- [Set up the database write on acceptance](./docs/docs/how-to-guides/database-write.md)
 - [Docker images and CI status](./docs/docs/reference/docker-and-ci-status.md)
 
 ## Project structure

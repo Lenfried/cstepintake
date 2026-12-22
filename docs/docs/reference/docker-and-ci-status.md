@@ -49,3 +49,6 @@ Not done yet.
    either by fetching it during the build (for example cloning the add-on repository and copying its `frontend/` folder
    into `packages/`) or by publishing `volto-c-step-intake-core` to npm and depending on a version.
    Local development can keep the link to the backend checkout.
+3. **Linux build dependencies:** the add-on depends on `psycopg2`, which compiles against libpq on Linux.
+   Once CI gets past the missing checkout, its runner needs `libpq-dev` and `python3-dev`.
+   The backend image builds on `plone/server-builder`, which already compiles `psycopg2` for RelStorage.

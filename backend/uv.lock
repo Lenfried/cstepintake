@@ -668,6 +668,7 @@ dependencies = [
     { name = "plone-restapi" },
     { name = "plone-schema" },
     { name = "products-cmfplone" },
+    { name = "psycopg2" },
     { name = "setuptools" },
 ]
 
@@ -682,6 +683,7 @@ requires-dist = [
     { name = "plone-schema" },
     { name = "plone-testing", marker = "extra == 'test'" },
     { name = "products-cmfplone", specifier = ">=6.0" },
+    { name = "psycopg2" },
     { name = "setuptools" },
 ]
 provides-extras = ["test"]
