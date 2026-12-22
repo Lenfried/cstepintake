@@ -11,8 +11,17 @@ myst:
 
 The STEP/CSTEP application intake is a Plone add-on (Python package `c_step_intake`, distribution `c-step-intake-core`)
 that lives in this repository. It was a separate repository,
-[Lenfried/c-step-intake](https://github.com/Lenfried/c-step-intake), until it was merged in with `git subtree`,
-keeping its history: `git log -- backend/packages/c-step-intake-core` shows it.
+[Lenfried/c-step-intake](https://github.com/Lenfried/c-step-intake), until it was merged in with `git subtree`
+in the commit "Merge the intake add-on into this repository", keeping its 49 commits.
+
+Those commits recorded the old repository's paths (`src/c_step_intake/...`, `frontend/src/...`),
+so `git log` on a path under `backend/packages/c-step-intake-core` stops at the merge.
+To read a file's earlier history, ask the merge's second parent for the old path:
+
+```shell
+merge=$(git log --format=%h -1 --grep="Merge the intake add-on into this repository")
+git log --oneline $merge^2 -- src/c_step_intake/webhooks.py
+```
 
 ## How it is wired in
 

@@ -66,7 +66,8 @@ The STEP/CSTEP application intake is a Plone add-on (Python package `c_step_inta
 - **Volto:** [`frontend/packages/volto-c-step-intake-core`](./frontend/packages/volto-c-step-intake-core)
 
 It used to be a separate repository, [Lenfried/c-step-intake](https://github.com/Lenfried/c-step-intake),
-and was merged in with its history (`git log -- backend/packages/c-step-intake-core` shows it).
+and was merged in with its history. Its commits used the old repository's paths, so `git log` on the new path stops at the merge;
+see [The intake add-on](./docs/docs/concepts/intake-add-on.md) for how to read a file's earlier history.
 [The intake add-on](./docs/docs/concepts/intake-add-on.md) explains how it is wired in.
 
 > **Note:** the Docker images have not been built since the add-on moved in, and `make install` has a separate problem
