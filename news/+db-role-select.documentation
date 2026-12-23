@@ -1,0 +1,1 @@
+The database account Plone writes with needs `SELECT` on `student_id` as well as `INSERT`: `ON CONFLICT ("student_id")` reads that column, so with `INSERT` alone every accept fails. The add-on README and "Set up the database write on acceptance" said `INSERT` was enough.
