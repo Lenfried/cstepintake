@@ -28,7 +28,7 @@ never the error text, which can quote applicant data.
 | Piece | Where | Value |
 |---|---|---|
 | Connection string | Environment variable `C_STEP_INTAKE_DB_DSN` on the backend | A libpq connection string, for example `postgresql://intake_writer:PASSWORD@db.example.edu/step`. Empty turns the write off. |
-| Database user | The student database | A user that can `INSERT` on `step_student` and nothing else |
+| Database user | The student database | A user with `INSERT` on `step_student` and `SELECT` on its `student_id` column, and nothing else. `ON CONFLICT (student_id)` reads that column, so without `SELECT` every insert fails. |
 | Table | The student database | `student_id` is the primary key or has a unique constraint. `zip_code` is `text`. `program_status` and `exit_date` allow nulls or have defaults, because Plone never writes them. |
 
 If the connection string is not set, accepts still go through, without a row, and a warning is logged on every accept.

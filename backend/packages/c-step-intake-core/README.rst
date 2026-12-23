@@ -189,7 +189,9 @@ Configuration:
   accepts go through without a row and a warning is logged on each one, so
   **production must set it**.
 - **Database account:** needs ``INSERT`` on ``step_student`` (and
-  ``cstep_student`` once it exists) and nothing else.
+  ``cstep_student`` once it exists), plus ``SELECT`` on its ``student_id``
+  column: ``ON CONFLICT ("student_id")`` reads that column, and without it
+  every insert, and so every accept, fails. Nothing else.
 - **Timeouts:** 5 seconds to connect and 5 seconds per statement, because
   the staff member's click waits for the insert.
 
