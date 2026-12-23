@@ -6,6 +6,7 @@ from plone import api
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
 from plone.dexterity.utils import createContentInContainer
+from c_step_intake.db import field_map
 from c_step_intake.db import writer
 from c_step_intake.db.serializer import to_row
 from c_step_intake.testing import C_STEP_INTAKE_FUNCTIONAL_TESTING
@@ -127,7 +128,8 @@ class TestWriteRows(ApplicationMixin, unittest.TestCase):
         connect.assert_called_once_with(DSN)
         row = to_row(self.application)
         self.connection.cursor.return_value.execute.assert_called_once_with(
-            writer.insert_statement('step_student', tuple(row)),
+            writer.insert_statement(field_map.table_for(field_map.STEP),
+                                    tuple(row)),
             tuple(row.values()))
         self.assertIsNotNone(row['accepted_date'])
         [manager], _kwargs = join.call_args
