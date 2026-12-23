@@ -56,6 +56,14 @@ insert and never update. There is no ``program`` discriminator column -- the
 program is implied by the table, which is why ``field_map.table_for(program)``
 has to travel alongside the row.
 
+.. note::
+
+   **STEP has two tables.** ``students`` is the **development** table, used
+   for testing; ``step_student`` is the **production** table. The add-on
+   currently writes STEP rows to ``students`` (``TABLES`` in
+   ``src/c_step_intake/db/field_map.py``). Change it back to
+   ``step_student`` before going live.
+
 Our team owns the field mapping (``src/c_step_intake/db/field_map.py`` and
 ``docs/field_mapping.md``) and the insert itself (``db/writer.py``; see
 "Database write on acceptance" below). IT owns the database and the table
@@ -162,6 +170,9 @@ table (``field_map.table_for``)::
     INSERT INTO "step_student" (...) VALUES (...)
     ON CONFLICT ("student_id") DO NOTHING
 
+For STEP that is ``step_student`` in production. While testing, it is the
+development table ``students`` (see the note above).
+
 The database owns the row once it exists, so accepting the same application
 again (after a reopen) leaves it unchanged. ``student_id`` must have a unique
 constraint or be the primary key.
@@ -188,7 +199,8 @@ Configuration:
 - **Database account:** needs ``INSERT`` on ``step_student`` (and
   ``cstep_student`` once it exists), plus ``SELECT`` on its ``student_id``
   column: ``ON CONFLICT ("student_id")`` reads that column, and without it
-  every insert, and so every accept, fails. Nothing else.
+  every insert, and so every accept, fails. Nothing else. A development
+  account needs the same two grants on ``students`` instead.
 - **Timeouts:** 5 seconds to connect and 5 seconds per statement, because
   the staff member's click waits for the insert.
 

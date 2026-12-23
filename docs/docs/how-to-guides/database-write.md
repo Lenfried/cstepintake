@@ -15,6 +15,11 @@ It never updates a row that is already there: the insert is
 `INSERT ... ON CONFLICT (student_id) DO NOTHING`, so reopening and accepting again leaves the row as it was.
 Which form field goes in which column is in the add-on's [`docs/field_mapping.md`](https://github.com/Lenfried/cstepintake/blob/main/backend/packages/c-step-intake-core/docs/field_mapping.md).
 
+```{note}
+For now the add-on writes STEP rows to `students`, the development table used for testing.
+`step_student` is the production table. Change `TABLES` in the add-on's `db/field_map.py` back to it before going live.
+```
+
 The insert is part of the same save as the accept. If the database cannot be reached, refuses the row,
 or fails to commit it, the accept is undone: the application stays in **Manual review**,
 the staff member sees an error and can try again, and nothing is posted to the [n8n webhook](n8n-webhook.md).
