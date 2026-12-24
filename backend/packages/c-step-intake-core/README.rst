@@ -198,9 +198,9 @@ Configuration:
   It is kept out of the registry so the password is never stored in the
   ZODB. If it is unset, accepts go through without a row and a warning is
   logged on each one, so **production must set it**.
-- **Encryption:** keep ``sslmode=verify-full`` and ``sslrootcert`` (the
-  certificate authority that signed the database server's certificate) in
-  the connection string. Without ``sslmode``, libpq never checks the server's
+- **Encryption:** when the database is on another machine, keep
+  ``sslmode=verify-full`` and ``sslrootcert`` (the certificate authority that
+  signed the database server's certificate) in the connection string. Without ``sslmode``, libpq never checks the server's
   certificate and sends the row, with applicants' birth dates, addresses and
   income, unencrypted if the server does not offer encryption. The add-on
   does not enforce this; whether the server accepts encrypted connections is
