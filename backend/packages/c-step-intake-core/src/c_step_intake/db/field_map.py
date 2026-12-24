@@ -195,15 +195,17 @@ def columns_for(program):
     return tuple(m for m in APPLICATIONS if program in m.programs)
 
 
-def mapped_fields():
+def mapped_fields(program=None):
     """Return every Plone field name accounted for by some column.
 
     Includes both fields mapped directly (``field``) and fields a derived
     column's getter reads instead (``source_fields``) -- e.g.
     major_at_application has no ``field`` of its own but is derived from major.
+    With ``program``, only that program's columns count.
     """
-    direct = {m.field for m in APPLICATIONS if m.field}
-    indirect = {name for m in APPLICATIONS for name in m.source_fields}
+    mappings = APPLICATIONS if program is None else columns_for(program)
+    direct = {m.field for m in mappings if m.field}
+    indirect = {name for m in mappings for name in m.source_fields}
     return direct | indirect
 
 

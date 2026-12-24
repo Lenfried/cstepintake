@@ -54,7 +54,8 @@ because any one indicator qualifies.
 ### How the criteria are applied
 
 `step_criteria.assess` checks each condition and records the result on every
-STEP decision (`Decision.eligibility`, stored in the eligibility record). It
+STEP decision (`Decision.assessment`, stored in the eligibility record under
+the key `eligibility`). It
 never changes where an application goes: everything goes to staff review.
 Each condition is `met`, `not met` or `undetermined`, with the answers behind
 it, followed by an overall conclusion such as "meets the criteria (1, 2 and

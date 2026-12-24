@@ -170,7 +170,7 @@ test: $(VENV_FOLDER) ## run tests
 .PHONY: test-coverage
 test-coverage: $(VENV_FOLDER) ## run tests with coverage
 	@uv run pytest --cov=$(PACKAGE_NAME) --cov-report term-missing
-	@uv run pytest $(ADDON_TESTS) --cov=c_step_intake --cov-report term-missing
+	@uv run pytest $(ADDON_TESTS) --cov=c_step_intake --cov-append --cov-report term-missing
 
 ############################################
 # Container images
