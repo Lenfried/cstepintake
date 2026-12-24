@@ -87,6 +87,10 @@ class Assessment:
 
 
 def _money(amount):
+    # Cents only when there are some: rounding $59,478.01 to whole dollars
+    # would explain a "not met" as "$59,478 is above $59,478".
+    if amount % 1:
+        return '${0:,.2f}'.format(amount)
     return '${0:,.0f}'.format(amount)
 
 

@@ -5,7 +5,9 @@ Adding a field to a schema without deciding where it goes in PostgreSQL is the
 easiest way for the two to drift apart, and the drift is invisible until IT
 notices a column is always null. These tests fail loudly instead.
 """
+import dataclasses
 import unittest
+from unittest import mock
 
 from c_step_intake.behaviors.applicant_identity import IApplicantIdentity
 from c_step_intake.behaviors.economic_eligibility import IEconomicEligibility
@@ -32,10 +34,24 @@ def field_names(schemata):
 class TestSchemaCoverage(unittest.TestCase):
 
     def test_every_step_field_is_mapped_or_explicitly_unmapped(self):
-        self._assert_covered(STEP_SCHEMATA)
+        self._assert_covered(field_map.STEP, STEP_SCHEMATA)
 
     def test_every_cstep_field_is_mapped_or_explicitly_unmapped(self):
-        self._assert_covered(CSTEP_SCHEMATA)
+        self._assert_covered(field_map.CSTEP, CSTEP_SCHEMATA)
+
+    def test_a_field_mapped_for_one_program_only_is_uncovered_in_the_other(self):
+        # Coverage is per program: a shared field whose column is limited to
+        # CSTEP must count as unmapped for STEP, or STEP rows lose it quietly.
+        phone = next(m for m in field_map.APPLICATIONS
+                     if m.field == 'student_phone_number')
+        cstep_only = dataclasses.replace(phone, programs=(field_map.CSTEP,))
+        mappings = tuple(cstep_only if m is phone else m
+                         for m in field_map.APPLICATIONS)
+        with mock.patch.object(field_map, 'APPLICATIONS', mappings):
+            self.assertNotIn('student_phone_number',
+                             field_map.mapped_fields(field_map.STEP))
+            self.assertIn('student_phone_number',
+                          field_map.mapped_fields(field_map.CSTEP))
 
     def test_no_stale_mappings(self):
         # A mapping whose Plone field no longer exists would silently produce
@@ -65,10 +81,10 @@ class TestSchemaCoverage(unittest.TestCase):
         derived = {m.column for m in field_map.APPLICATIONS if not m.field}
         self.assertEqual(set(), set(DERIVED) - derived)
 
-    def _assert_covered(self, schemata):
+    def _assert_covered(self, program, schemata):
         uncovered = (
             field_names(schemata)
-            - field_map.mapped_fields()
+            - field_map.mapped_fields(program)
             - set(field_map.UNMAPPED)
         )
         self.assertEqual(

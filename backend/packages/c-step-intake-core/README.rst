@@ -45,8 +45,11 @@ How it fits together
                         v  (staff)
         request_more_info / accepted / rejected
 
-The same payload feeds the eligibility rules and the PostgreSQL row, so the
-rules and the database can never disagree about what an applicant answered.
+The eligibility rules and the PostgreSQL row both read the application's own
+fields, but at different times. The rules see the answers as submitted, and
+the eligibility record keeps that copy. The row is built from the application
+as it stands when it is accepted. A Manager who edits an application during
+manual review therefore changes the row but not the recorded decision.
 
 Each program writes to its **own** table (``step_student``, and tentatively
 ``cstep_student``). A row is written only when an application is **accepted**;
@@ -202,10 +205,17 @@ Configuration:
 
 - **Connection string:** environment variable ``C_STEP_INTAKE_DB_DSN`` on the
   backend, a libpq connection string such as
-  ``postgresql://intake_writer:...@db.example.edu/step``. It is kept out of
-  the registry so the password is never stored in the ZODB. If it is unset,
-  accepts go through without a row and a warning is logged on each one, so
-  **production must set it**.
+  ``postgresql://intake_writer:...@db.example.edu/step?sslmode=verify-full&sslrootcert=/etc/ssl/certs/student-db-ca.pem``.
+  It is kept out of the registry so the password is never stored in the
+  ZODB. If it is unset, accepts go through without a row and a warning is
+  logged on each one, so **production must set it**.
+- **Encryption:** keep ``sslmode=verify-full`` and ``sslrootcert`` (the
+  certificate authority that signed the database server's certificate) in
+  the connection string. Without ``sslmode``, libpq never checks the server's
+  certificate and sends the row, with applicants' birth dates, addresses and
+  income, unencrypted if the server does not offer encryption. The add-on
+  does not enforce this; whether the server accepts encrypted connections is
+  for IT to confirm.
 - **Database account:** needs ``INSERT`` on ``step_student`` (and
   ``cstep_student`` once it exists), plus ``SELECT`` on its ``student_id``
   column: ``ON CONFLICT ("student_id")`` reads that column, and without it

@@ -14,27 +14,34 @@ const GET_ELIGIBILITY = 'C_STEP_INTAKE_GET_ELIGIBILITY';
 
 const EligibilityPanel = ({ path, reviewState, schema }) => {
   const dispatch = useDispatch();
-  const [data, setData] = useState(null);
+  // Each response is kept with the path and review state it was read for.
+  const [response, setResponse] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-    // Drop the decision read for the previous state, so staff never see it
-    // while the new one loads.
-    setData(null);
     // Volto's api middleware handles any action with a `request` and
     // returns the response body; no reducer is needed for a one-off read.
     dispatch({
       type: GET_ELIGIBILITY,
       request: { op: 'get', path: `${path}/@eligibility` },
     })
-      .then((result) => !cancelled && setData(result))
-      .catch(() => !cancelled && setData(null));
+      .then(
+        (result) =>
+          !cancelled && setResponse({ path, reviewState, data: result }),
+      )
+      .catch(() => !cancelled && setResponse(null));
     return () => {
       cancelled = true;
     };
     // Re-read after a workflow change: a resubmission adds a decision.
   }, [dispatch, path, reviewState]);
 
+  // A response read for another page or review state is never shown, not even
+  // for the one render before the effect above starts the new read.
+  const data =
+    response?.path === path && response?.reviewState === reviewState
+      ? response.data
+      : null;
   const latest = data?.available ? data.latest : null;
   if (!latest) {
     return null;

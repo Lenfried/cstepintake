@@ -34,15 +34,25 @@ from zope.interface import Invalid
 _EMPLID = re.compile(r'^\d{8}$')
 
 
+# ValidationError, not Invalid: see the note in behaviors/applicant_identity.py.
+# Invalid stays right for the invariants below, which are validated separately.
+class InvalidEmplid(schema.ValidationError):
+    __doc__ = _('A CUNY EMPLID is 8 digits.')
+
+
+class NotConfirmed(schema.ValidationError):
+    __doc__ = _('You must confirm this to submit your application.')
+
+
 def validate_emplid(value):
     if not _EMPLID.match(value or ''):
-        raise Invalid(_('A CUNY EMPLID is 8 digits.'))
+        raise InvalidEmplid(value)
     return True
 
 
 def must_be_true(value):
     if value is not True:
-        raise Invalid(_('You must confirm this to submit your application.'))
+        raise NotConfirmed(value)
     return True
 
 

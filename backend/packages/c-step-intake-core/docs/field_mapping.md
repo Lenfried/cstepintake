@@ -286,8 +286,10 @@ Two notes for the database side:
   that need it.
 
 Note that only `student_id`, `first_name` and `last_name` are `NOT NULL`, so
-the database enforces no completeness at all. `REQUIRED_AT_SUBMIT` in
-[`rules.py`](../src/c_step_intake/eligibility/rules.py) is the only real gate.
+the database enforces no completeness at all. Nothing in Plone does either:
+`REQUIRED_AT_SUBMIT` in [`rules.py`](../src/c_step_intake/eligibility/rules.py)
+only lists the missing answers for staff, and accepting checks permission,
+not completeness. An incomplete application can be accepted and written.
 
 ---
 

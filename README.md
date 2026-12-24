@@ -70,8 +70,8 @@ and was merged in with its history. Its commits used the old repository's paths,
 see [The intake add-on](./docs/docs/concepts/intake-add-on.md) for how to read a file's earlier history.
 [The intake add-on](./docs/docs/concepts/intake-add-on.md) explains how it is wired in.
 
-> **Note:** the Docker images have not been built since the add-on moved in, and `make install` has a separate problem
-> with the latest mxdev. See [Docker images and CI status](./docs/docs/reference/docker-and-ci-status.md).
+> **Note:** CI has built the backend image with the add-on in it. [Docker images and CI status](./docs/docs/reference/docker-and-ci-status.md)
+> covers the frontend image, and a separate problem `make install` has with the latest mxdev.
 
 ### What the add-on does
 

@@ -37,12 +37,18 @@ never the error text, which can quote applicant data.
 
 | Piece | Where | Value |
 |---|---|---|
-| Connection string | Environment variable `C_STEP_INTAKE_DB_DSN` on the backend | A libpq connection string, for example `postgresql://intake_writer:PASSWORD@db.example.edu/step`. Empty turns the write off. |
+| Connection string | Environment variable `C_STEP_INTAKE_DB_DSN` on the backend | A libpq connection string that requires a verified TLS connection, for example `postgresql://intake_writer:PASSWORD@db.example.edu/step?sslmode=verify-full&sslrootcert=/etc/ssl/certs/student-db-ca.pem`. Empty turns the write off. |
 | Database user | The student database | A user with `INSERT` on `step_student` and `SELECT` on its `student_id` column, and nothing else. `ON CONFLICT (student_id)` reads that column, so without `SELECT` every insert fails. |
 | Table | The student database | `student_id` is the primary key or has a unique constraint. `zip_code` is `text`. `program_status` and `exit_date` allow nulls or have defaults, because Plone never writes them. |
 
 If the connection string is not set, accepts still go through, without a row, and a warning is logged on every accept.
 Production must set it.
+
+Keep `sslmode=verify-full` and `sslrootcert` in the connection string.
+The row holds applicants' names, birth dates, addresses and household income.
+Without `sslmode`, the backend never checks the database server's certificate, and it sends the row unencrypted if the server does not offer encryption.
+The add-on does not check the setting itself, so ask IT whether the database server accepts encrypted connections and which certificate authority signed its certificate.
+`sslrootcert` is the path to that certificate authority's certificate on the backend.
 
 Until `zip_code` is changed from `integer` to `text`, an application with a ZIP+4 cannot be accepted,
 and a leading zero (`06390`) is silently dropped.
