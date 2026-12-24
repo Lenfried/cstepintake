@@ -44,7 +44,7 @@ never the error text, which can quote applicant data.
 If the connection string is not set, accepts still go through, without a row, and a warning is logged on every accept.
 Production must set it.
 
-Keep `sslmode=verify-full` and `sslrootcert` in the connection string.
+When the database is on another machine, keep `sslmode=verify-full` and `sslrootcert` in the connection string.
 The row holds applicants' names, birth dates, addresses and household income.
 Without `sslmode`, the backend never checks the database server's certificate, and it sends the row unencrypted if the server does not offer encryption.
 The add-on does not check the setting itself, so ask IT whether the database server accepts encrypted connections and which certificate authority signed its certificate.
