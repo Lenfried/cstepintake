@@ -32,7 +32,7 @@ from c_step_intake.eligibility import step_criteria
 #: Bump on every change to the logic below. Recorded on each application at
 #: decision time so a past outcome can always be traced to the rules in force
 #: when it was made.
-RULES_VERSION = '0.3.0-step-criteria-2026-27'
+RULES_VERSION = '0.3.1-step-criteria-2026-27'
 
 STEP = 'step'
 CSTEP = 'cstep'
@@ -44,6 +44,9 @@ CSTEP = 'cstep'
 _SHARED_REQUIRED = (
     'first_name',
     'last_name',
+    'date_of_birth',
+    'gender',
+    'ethnicity',
     'student_email',
     'student_phone_number',
     'street_address',
@@ -56,7 +59,6 @@ _SHARED_REQUIRED = (
 
 REQUIRED_AT_SUBMIT = {
     STEP: _SHARED_REQUIRED + (
-        'date_of_birth',
         'school_name',
         'current_grade',
         'cumulative_gpa',
@@ -77,9 +79,17 @@ REQUIRED_AT_SUBMIT = {
 }
 
 
-#: STEP's school pick-list value meaning "My school isn't listed". Kept as a
-#: literal (vocabularies.SCHOOL_NOT_LISTED) so this module stays Plone-free.
+#: Pick-list values meaning "something not on the list", each of which makes
+#: a free-text field required: STEP's school (vocabularies.SCHOOL_NOT_LISTED)
+#: and CSTEP's major. Kept as literals so this module stays Plone-free.
 SCHOOL_NOT_LISTED = 'other'
+MAJOR_NOT_LISTED = 'other'
+
+#: program -> (choice field, its "not listed" value, the field then required).
+CONDITIONALLY_REQUIRED = {
+    STEP: ('school_name', SCHOOL_NOT_LISTED, 'school_name_other'),
+    CSTEP: ('major', MAJOR_NOT_LISTED, 'major_other'),
+}
 
 
 def _blank(value):
@@ -90,15 +100,14 @@ def missing_fields(program, payload):
     """Return the required fields that are absent or blank, in schema order."""
     missing = [name for name in REQUIRED_AT_SUBMIT[program]
                if _blank(payload.get(name))]
-    # An unlisted school must be named: school_name_other is required then.
-    # Listed right after school_name, to keep schema order.
-    if (program == STEP
-            and payload.get('school_name') == SCHOOL_NOT_LISTED
-            and _blank(payload.get('school_name_other'))):
-        order = REQUIRED_AT_SUBMIT[STEP]
-        after = order.index('school_name')
+    # An unlisted school or major must be named in its free-text field.
+    # Listed right after the choice field, to keep schema order.
+    choice, not_listed, other = CONDITIONALLY_REQUIRED[program]
+    if payload.get(choice) == not_listed and _blank(payload.get(other)):
+        order = REQUIRED_AT_SUBMIT[program]
+        after = order.index(choice)
         position = sum(1 for name in missing if order.index(name) <= after)
-        missing.insert(position, 'school_name_other')
+        missing.insert(position, other)
     return tuple(missing)
 
 

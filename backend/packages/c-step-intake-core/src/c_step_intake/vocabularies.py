@@ -83,6 +83,8 @@ CLASSIFICATION = _vocabulary([
     ('sophomore', 'Sophomore'),
     ('junior', 'Junior'),
     ('senior', 'Senior'),
+    # CSTEP is open to graduate students, and DEGREE_TYPE offers a master's.
+    ('graduate', 'Graduate'),
 ])
 
 MAJOR = _vocabulary([

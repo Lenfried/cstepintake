@@ -22,8 +22,8 @@ myst:
     mailpit --smtp 127.0.0.1:1025 --listen 127.0.0.1:8025
     ```
 
-    Submitting an application sends the [new-application email](new-application-email.md), and the email is part of the submit.
-    If nothing is listening on the site's SMTP port, every submit fails with a server error and the application stays a draft.
+    Submitting an application sends the [new-application email](new-application-email.md) once the submission is saved.
+    If nothing is listening on the site's SMTP port, the submission still goes through, but the email is lost and the error is only in the backend log.
     Point the site's mail settings at Mailpit as that guide describes. Caught mail is shown at http://localhost:8025.
 
 3.  Start the backend and frontend as described in the README, and log in as `admin` / `admin`.

@@ -152,9 +152,12 @@ Configuration:
 - **Shared secret:** environment variable
   ``C_STEP_INTAKE_N8N_WEBHOOK_TOKEN`` on the backend, sent in an
   ``X-STEP-Token`` header. It must match the n8n Header Auth credential. It is
-  kept out of the registry so it is never stored in the ZODB and site
-  administrators cannot read it. If it is unset, nothing is sent and a
-  warning is logged.
+  kept out of the registry so it is never stored in the ZODB or shown in the
+  registry editor. If it is unset, nothing is sent and a warning is logged.
+  The token goes to whatever URL the registry holds, so anyone who can edit
+  the registry (Manager, Site Administrator) can point the URL at a server of
+  their own and receive the token with the next decision. Treat registry
+  editors as holding the secret.
 
 Existing sites need the **1001 upgrade step** (Site Setup -> Add-ons) to get
 the registry record.
@@ -180,9 +183,16 @@ constraint or be the primary key.
 The insert is part of the same transaction as the accept. If PostgreSQL
 cannot be reached, refuses the row or fails to commit, the accept is rolled
 back: the application stays where it was, the staff member sees an error and
-can try again, and n8n is not told. An accepted application therefore always
-has a row. PostgreSQL commits last, after the ZODB has voted, so an aborted
-accept never leaves a row behind.
+can try again, and n8n is not told. So, when the database write is
+configured, an accepted application always has a row. PostgreSQL commits
+last, after the ZODB has voted, so a failed vote leaves no row.
+
+This is not a two-phase commit, though. If the ZODB fails to finish after
+PostgreSQL has committed, or the process stops in between, the row stays but
+the application is not accepted. Staff see it still in review, and accepting
+it again keeps that row, even if the application changed in between. That
+takes a crash or a storage failure at that exact point, but such a row has
+to be found and fixed by hand.
 
 Failures are logged with the object path, the table and the PostgreSQL error
 code and column (for example ``SQLSTATE 22P02, column_name=zip_code``), never

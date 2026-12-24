@@ -4,7 +4,7 @@
 auto-rejected. CSTEP criteria are not yet defined.
 **Implementation:** [`src/c_step_intake/eligibility/rules.py`](../src/c_step_intake/eligibility/rules.py),
 [`src/c_step_intake/eligibility/step_criteria.py`](../src/c_step_intake/eligibility/step_criteria.py)
-**Current version:** `0.3.0-step-criteria-2026-27`
+**Current version:** `0.3.1-step-criteria-2026-27`
 
 ## What is implemented today
 
@@ -164,3 +164,4 @@ what lets a student developer change a threshold with confidence.
 | `0.1.0-completeness-only` | 2026-09-10 | Initial. Completeness check only; all complete applications route to manual review. |
 | `0.2.0-incomplete-to-staff` | 2026-10-31 | Incomplete applications route to manual review with their missing fields listed, instead of back to the applicant. |
 | `0.3.0-step-criteria-2026-27` | 2026-10-31 | STEP acceptance criteria assessed for staff on every decision, using the 2026-2027 income limits. Routing unchanged. |
+| `0.3.1-step-criteria-2026-27` | 2026-12-24 | The completeness check also covers date of birth, gender and race/ethnicity for both programs, and CSTEP's "Other major" when the major is "Other", as the form already required. Routing unchanged. |

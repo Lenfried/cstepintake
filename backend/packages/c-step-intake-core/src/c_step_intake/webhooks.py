@@ -16,12 +16,18 @@ logger = logging.getLogger('c_step_intake')
 
 URL_REGISTRY_KEY = 'c_step_intake.n8n_webhook_url'
 #: The shared secret lives in the environment, not the registry, so it is
-#: never stored in the ZODB and site administrators cannot read it.
+#: never stored in the ZODB or shown in the registry editor. The URL is a
+#: registry record, though, and the token goes to whatever URL is set there:
+#: anyone who can edit the registry (Manager, Site Administrator) can point it
+#: at a server of their own and receive the token with the next decision.
+#: Treat registry editors as holding the secret.
 TOKEN_ENV_VAR = 'C_STEP_INTAKE_N8N_WEBHOOK_TOKEN'
 #: Must match the header name of the n8n Header Auth credential.
 TOKEN_HEADER = 'X-STEP-Token'
-#: After-commit hooks run inside the staff member's request, so this is how
-#: long their click can hang if n8n does not answer.
+#: After-commit hooks run inside the staff member's request. This bounds each
+#: connect and each read, so a server that does not answer holds the click
+#: for at most this long; one that keeps sending a few bytes at a time could
+#: hold it longer. The decision is already saved either way.
 TIMEOUT_SECONDS = 5
 
 STAFF_DECISIONS = ('accept', 'reject', 'request_info')
@@ -36,6 +42,9 @@ EVENTS = tuple('application.' + t for t in STAFF_DECISIONS)
 PROGRAMS = ('step', 'cstep')
 MAX_COMMENT_LENGTH = 2000
 UID_PATTERN = re.compile(r'^[0-9a-f]{32}$')
+#: A header value cannot hold these. http.client would reject the token with
+#: a ValueError that quotes it, and that message would reach the log.
+CONTROL_CHARACTERS = re.compile(r'[\x00-\x1f\x7f]')
 
 
 class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -118,6 +127,11 @@ def post_webhook(committed, url, payload, path):
         logger.warning('n8n webhook not sent for %s (%s): %s is not set',
                        path, payload['event'], TOKEN_ENV_VAR)
         return
+    if CONTROL_CHARACTERS.search(token):
+        logger.error('n8n webhook not sent for %s (%s): %s contains a line '
+                     'break or another control character',
+                     path, payload['event'], TOKEN_ENV_VAR)
+        return
     try:
         if urllib.parse.urlsplit(url).scheme != 'https':
             logger.error('n8n webhook not sent for %s (%s): URL must use HTTPS',
@@ -135,6 +149,19 @@ def post_webhook(committed, url, payload, path):
         # urllib raises for every non-2xx response.
         logger.error('n8n webhook for %s (%s) was refused: HTTP %s',
                      path, payload['event'], error.code)
-    except Exception:
-        logger.exception('n8n webhook failed for %s (%s)',
-                         path, payload['event'])
+    except Exception as error:
+        # No traceback: an exception raised while building the request can
+        # quote header values, the token among them.
+        logger.error('n8n webhook failed for %s (%s): %s',
+                     path, payload['event'], describe_error(error))
+
+
+def describe_error(error):
+    """Name a failed request without quoting anything that was sent.
+
+    Network errors (``OSError``, including ``URLError`` and timeouts) describe
+    the connection, so their text is kept. Anything else is named by class.
+    """
+    if isinstance(error, OSError):
+        return '{0}: {1}'.format(type(error).__name__, error)
+    return type(error).__name__

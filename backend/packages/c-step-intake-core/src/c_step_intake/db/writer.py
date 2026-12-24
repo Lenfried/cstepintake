@@ -12,8 +12,15 @@ and the PostgreSQL commit happens in this module's ``tpc_vote``, which sorts
 after the ZODB so it is the last vote. If the connection, the insert or the
 PostgreSQL commit fails, the whole transaction is aborted: the application
 stays in its previous state and the staff member sees an error and can try
-again. An accepted application therefore always has a row, and an aborted
-accept never leaves one behind.
+again. So, with the DSN set, an accepted application always has a row.
+
+This is not a two-phase commit. PostgreSQL commits during the vote, before
+the ZODB finishes. If the ZODB then fails to finish, or the process stops in
+between, the row stays but the application is not accepted: staff see it
+still in review, and accepting it again keeps that row (``DO NOTHING``), even
+if the application changed in the meantime. Such a row has to be found and
+fixed by hand. Closing the window would need PostgreSQL prepared
+transactions with recovery, or an outbox.
 
 Logs name the object path, the table and the PostgreSQL error code and
 column, never the error text or any value: PostgreSQL error messages can
@@ -204,7 +211,9 @@ class RowDataManager(object):
 
     The ZODB votes first. If it fails, this manager rolls back. If the
     PostgreSQL commit fails here, the ZODB has not committed yet, so the
-    transaction manager aborts it too.
+    transaction manager aborts it too. A failure after this vote, in the
+    ZODB's own finish, cannot undo the PostgreSQL commit: see the module
+    docstring.
     """
 
     def __init__(self, connection):
