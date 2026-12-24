@@ -144,9 +144,12 @@ Configuration:
 - **Shared secret:** environment variable
   ``C_STEP_INTAKE_N8N_WEBHOOK_TOKEN`` on the backend, sent in an
   ``X-STEP-Token`` header. It must match the n8n Header Auth credential. It is
-  kept out of the registry so it is never stored in the ZODB and site
-  administrators cannot read it. If it is unset, nothing is sent and a
-  warning is logged.
+  kept out of the registry so it is never stored in the ZODB or shown in the
+  registry editor. If it is unset, nothing is sent and a warning is logged.
+  The token goes to whatever URL the registry holds, so anyone who can edit
+  the registry (Manager, Site Administrator) can point the URL at a server of
+  their own and receive the token with the next decision. Treat registry
+  editors as holding the secret.
 
 Existing sites need the **1001 upgrade step** (Site Setup -> Add-ons) to get
 the registry record.
