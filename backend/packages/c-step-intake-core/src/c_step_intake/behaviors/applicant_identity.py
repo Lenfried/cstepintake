@@ -17,23 +17,45 @@ from c_step_intake.vocabularies import ETHNICITY
 from c_step_intake.vocabularies import GENDER
 from z3c.form.browser.radio import RadioFieldWidget
 from zope import schema
-from zope.interface import Invalid
 from zope.interface import provider
 
 
 _ZIP_CODE = re.compile(r'^\d{5}(-\d{4})?$')
 _PHONE_DIGITS = re.compile(r'\D')
+_STATE = re.compile(r'[A-Z]{2}')
+
+
+# Field constraints raise ValidationError subclasses, not plain Invalid:
+# plone.restapi reports only ValueError and ValidationError as field errors, so
+# a plain Invalid from a constraint fails the whole request. The message is the
+# class docstring, which is what both plone.restapi and z3c.form display.
+class InvalidZipCode(schema.ValidationError):
+    __doc__ = _('Enter a 5-digit ZIP code, optionally as 12345-6789.')
+
+
+class InvalidPhone(schema.ValidationError):
+    __doc__ = _('Enter a 10-digit phone number, e.g. 718-262-2000.')
+
+
+class InvalidState(schema.ValidationError):
+    __doc__ = _('Enter the two-letter state abbreviation in capitals, e.g. NY.')
 
 
 def validate_zip_code(value):
     if not _ZIP_CODE.match(value or ''):
-        raise Invalid(_('Enter a 5-digit ZIP code, optionally as 12345-6789.'))
+        raise InvalidZipCode(value)
     return True
 
 
 def validate_phone(value):
     if len(_PHONE_DIGITS.sub('', value or '')) != 10:
-        raise Invalid(_('Enter a 10-digit phone number, e.g. 718-262-2000.'))
+        raise InvalidPhone(value)
+    return True
+
+
+def validate_state(value):
+    if not _STATE.fullmatch(value or ''):
+        raise InvalidState(value)
     return True
 
 
@@ -111,6 +133,7 @@ class IApplicantIdentity(model.Schema):
         title=_('State'),
         description=_('Two-letter abbreviation, e.g. NY.'),
         max_length=2,
+        constraint=validate_state,
         default='NY',
         required=True,
     )
