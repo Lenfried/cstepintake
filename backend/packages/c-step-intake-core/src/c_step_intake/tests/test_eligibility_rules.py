@@ -18,6 +18,8 @@ def step_payload(**overrides):
         'first_name': 'Ada',
         'last_name': 'Lovelace',
         'date_of_birth': date(2010, 12, 10),
+        'gender': 'female',
+        'ethnicity': 'white',
         'student_email': 'ada@example.edu',
         'student_phone_number': '718-262-2000',
         'street_address': '94-20 Guy R Brewer Blvd',
@@ -43,6 +45,8 @@ def cstep_payload(**overrides):
         'first_name': 'Grace',
         'last_name': 'Hopper',
         'date_of_birth': date(2004, 12, 9),
+        'gender': 'female',
+        'ethnicity': 'white',
         'student_email': 'grace@york.cuny.edu',
         'student_phone_number': '718-262-2002',
         'street_address': '94-20 Guy R Brewer Blvd',
@@ -100,6 +104,25 @@ class TestCompleteness(unittest.TestCase):
             step_payload(city=None, first_name=None),
         )
         self.assertEqual(('first_name', 'city'), decision.missing_fields)
+
+    def test_identity_answers_are_required_for_both_programs(self):
+        for program, payload in ((rules.STEP, step_payload),
+                                 (rules.CSTEP, cstep_payload)):
+            with self.subTest(program=program):
+                decision = rules.decide(program, payload(
+                    date_of_birth=None, gender=None, ethnicity=''))
+                self.assertEqual(('date_of_birth', 'gender', 'ethnicity'),
+                                 decision.missing_fields)
+
+    def test_other_major_must_be_named(self):
+        decision = rules.decide(rules.CSTEP, cstep_payload(
+            major='other', major_other=' ', gpa=None))
+        self.assertEqual(('major_other', 'gpa'), decision.missing_fields)
+
+    def test_named_other_major_is_complete(self):
+        decision = rules.decide(rules.CSTEP, cstep_payload(
+            major='other', major_other='Forensic Science'))
+        self.assertEqual((), decision.missing_fields)
 
     def test_household_income_is_never_required(self):
         # Income is optional by design; a categorical indicator may stand in.
