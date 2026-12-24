@@ -48,8 +48,9 @@ setup(
         # db.writer inserts accepted applications into PostgreSQL. Plain
         # psycopg2, not psycopg2-binary: the Plone project image already
         # builds psycopg2 for RelStorage, and the two packages install the
-        # same module over each other. Wheels exist for Windows and macOS;
-        # on Linux it builds against libpq (libpq-dev, python3-dev).
+        # same module over each other. PyPI has wheels for Windows only;
+        # on Linux and macOS it builds from source, which needs a C
+        # compiler, libpq with pg_config, and the Python headers.
         'psycopg2',
     ],
     extras_require={

@@ -362,8 +362,9 @@ an application state. Still open: what value a new row starts with.
 ## 10. Changing this mapping
 
 1. Edit `field_map.py` — it is plain data, no Plone imports.
-2. Run `tox -e unit`. `test_schema_coverage.py` will fail if a form field has
-   no mapping decision; `test_field_map.py` will fail on duplicates or
-   program mismatches.
+2. Run `make test` in `backend/`, or `make backend-test` from the repository
+   root. `test_schema_coverage.py` will fail if a form field has no mapping
+   decision; `test_field_map.py` will fail on duplicates or program
+   mismatches.
 3. Update this document.
 4. Send IT the diff of section 7 if columns changed.

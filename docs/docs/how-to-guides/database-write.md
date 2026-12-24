@@ -88,5 +88,8 @@ Give test applicants an address such as `@example.edu`, so their rows are easy t
 ## The PostgreSQL driver
 
 The add-on depends on `psycopg2`, the same package the backend image already builds for RelStorage.
-On Windows and macOS `make install` gets a prebuilt wheel. On Linux it compiles `psycopg2`,
-which needs the PostgreSQL client headers and Python headers, for example `libpq-dev` and `python3-dev` on Debian and Ubuntu.
+PyPI has prebuilt `psycopg2` wheels for Windows only. On Linux and macOS `make install` compiles it,
+which needs a C compiler, the PostgreSQL client library with its `pg_config` program, and the Python headers:
+
+- **Debian and Ubuntu:** `build-essential`, `libpq-dev`, and the `-dev` package for the Python version you use, for example `python3.13-dev`.
+- **macOS:** the Xcode Command Line Tools and Homebrew's `libpq`, with `$(brew --prefix libpq)/bin` on your `PATH` so the build finds `pg_config`.
