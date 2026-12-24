@@ -21,10 +21,13 @@ CI had failed on that since 2026-10-19.
   and `frontend/Dockerfile` copies it next to `volto-c-step-intake`.
 - **Tests:** `make test` in `backend` runs this project's tests and then the add-on's.
 
-## Not yet verified
+## CI results
 
-Neither image has been built since the move, and CI has not run on it. The backend tests and Ruff pass locally,
-and pnpm resolves the frontend workspace with the add-on at its new path.
+CI ran on the commit that moved the add-on, `f159525`. Every backend job passed, including the backend image build,
+and so did the frontend code analysis and i18n checks.
+Two jobs failed, for reasons older than the move: the docs build, which CI ran on Python 3.14 although the docs require an older Python,
+and the frontend unit tests, which received `--passWithNoTests` twice. Because the unit tests failed, Storybook and the frontend image build were skipped.
+A follow-up change fixes both; with it, CI passed every job, including both image builds.
 
 ## Known problems
 
@@ -34,6 +37,7 @@ and pnpm resolves the frontend workspace with the add-on at its new path.
    Locally it leaves `pyproject.toml` changed after every `make install`. In the image build, `uv sync` then
    resolves without the pins. mxdev has nothing left to fetch, so one fix is to drop the mxdev step
    from the `install` target and the Dockerfile. Another is to pin an mxdev version that leaves the file alone.
-2. **`psycopg2` on Linux.** The add-on depends on `psycopg2`, which compiles against libpq on Linux.
-   CI runners and Linux machines need `libpq-dev` and `python3-dev`.
+2. **`psycopg2` on Linux and macOS.** The add-on depends on `psycopg2`, which has prebuilt wheels for Windows only
+   and compiles against libpq everywhere else. Linux machines need a C compiler, `libpq-dev` and the Python headers;
+   [Set up the database write on acceptance](../how-to-guides/database-write.md) lists the packages.
    The backend image builds on `plone/server-builder`, which already compiles `psycopg2` for RelStorage.

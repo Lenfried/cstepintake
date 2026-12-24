@@ -18,6 +18,9 @@ const EligibilityPanel = ({ path, reviewState, schema }) => {
 
   useEffect(() => {
     let cancelled = false;
+    // Drop the decision read for the previous state, so staff never see it
+    // while the new one loads.
+    setData(null);
     // Volto's api middleware handles any action with a `request` and
     // returns the response body; no reducer is needed for a one-off read.
     dispatch({

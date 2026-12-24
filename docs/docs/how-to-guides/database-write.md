@@ -18,7 +18,12 @@ Which form field goes in which column is in the add-on's [`docs/field_mapping.md
 The insert is part of the same save as the accept. If the database cannot be reached, refuses the row,
 or fails to commit it, the accept is undone: the application stays in **Manual review**,
 the staff member sees an error and can try again, and nothing is posted to the [n8n webhook](n8n-webhook.md).
-An accepted application therefore always has a row.
+So once the connection string is set, an accepted application always has a row.
+
+The reverse is not fully guaranteed. PostgreSQL saves the row just before Plone finishes saving the accept.
+If Plone fails at that moment, for example because the server stops, the row is kept but the application stays in **Manual review**,
+and accepting it again leaves that row as it was, even if the application was changed.
+This takes a crash at exactly that point, but if it happens, the row has to be checked and fixed by hand.
 
 Failures are logged with the application's path, the table and the PostgreSQL error code and column,
 never the error text, which can quote applicant data.
@@ -83,5 +88,8 @@ Give test applicants an address such as `@example.edu`, so their rows are easy t
 ## The PostgreSQL driver
 
 The add-on depends on `psycopg2`, the same package the backend image already builds for RelStorage.
-On Windows and macOS `make install` gets a prebuilt wheel. On Linux it compiles `psycopg2`,
-which needs the PostgreSQL client headers and Python headers, for example `libpq-dev` and `python3-dev` on Debian and Ubuntu.
+PyPI has prebuilt `psycopg2` wheels for Windows only. On Linux and macOS `make install` compiles it,
+which needs a C compiler, the PostgreSQL client library with its `pg_config` program, and the Python headers:
+
+- **Debian and Ubuntu:** `build-essential`, `libpq-dev`, and the `-dev` package for the Python version you use, for example `python3.13-dev`.
+- **macOS:** the Xcode Command Line Tools and Homebrew's `libpq`, with `$(brew --prefix libpq)/bin` on your `PATH` so the build finds `pg_config`.

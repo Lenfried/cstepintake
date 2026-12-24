@@ -216,6 +216,26 @@ class TestPostWebhook(unittest.TestCase):
         self.assertIn(self.path, output)
         self.assertNotIn(TOKEN, output)
 
+    def test_token_with_a_line_break_is_rejected_without_echoing_it(self):
+        os.environ[webhooks.TOKEN_ENV_VAR] = TOKEN + '\n'
+        with mock.patch(URLOPEN) as urlopen, \
+                self.assertLogs('c_step_intake', 'ERROR') as logs:
+            self.post()
+        urlopen.assert_not_called()
+        output = '\n'.join(logs.output)
+        self.assertIn(webhooks.TOKEN_ENV_VAR, output)
+        self.assertNotIn(TOKEN, output)
+
+    def test_unexpected_error_is_logged_by_class_only(self):
+        error = ValueError('Invalid header value ' + repr(TOKEN))
+        with mock.patch(URLOPEN, side_effect=error), \
+                self.assertLogs('c_step_intake', 'ERROR') as logs:
+            self.post()
+        output = '\n'.join(logs.output)
+        self.assertIn('ValueError', output)
+        self.assertNotIn(TOKEN, output)
+        self.assertNotIn('Traceback', output)
+
     def test_non_https_urls_are_rejected_before_request_construction(self):
         for url in ('http://example.edu/hook', 'ftp://example.edu/hook',
                     '//example.edu/hook', '/hook'):

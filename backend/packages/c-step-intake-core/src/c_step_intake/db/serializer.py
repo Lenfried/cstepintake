@@ -113,10 +113,18 @@ def grade_to_int(value):
     return None if value in (None, '') else int(value)
 
 
+def whole_dollars(value):
+    """Drop the cents. PostgreSQL would round a decimal into an integer
+    column, storing a dollar more than the applicant entered at .50 or more.
+    """
+    return None if value is None else int(value)
+
+
 #: Columns whose live type differs from the Plone value. Applied to directly
 #: mapped fields only.
 COERCE = {
     'current_grade': grade_to_int,
+    'household_income': whole_dollars,
 }
 
 
