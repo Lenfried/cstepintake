@@ -172,9 +172,16 @@ constraint or be the primary key.
 The insert is part of the same transaction as the accept. If PostgreSQL
 cannot be reached, refuses the row or fails to commit, the accept is rolled
 back: the application stays where it was, the staff member sees an error and
-can try again, and n8n is not told. An accepted application therefore always
-has a row. PostgreSQL commits last, after the ZODB has voted, so an aborted
-accept never leaves a row behind.
+can try again, and n8n is not told. So, when the database write is
+configured, an accepted application always has a row. PostgreSQL commits
+last, after the ZODB has voted, so a failed vote leaves no row.
+
+This is not a two-phase commit, though. If the ZODB fails to finish after
+PostgreSQL has committed, or the process stops in between, the row stays but
+the application is not accepted. Staff see it still in review, and accepting
+it again keeps that row, even if the application changed in between. That
+takes a crash or a storage failure at that exact point, but such a row has
+to be found and fixed by hand.
 
 Failures are logged with the object path, the table and the PostgreSQL error
 code and column (for example ``SQLSTATE 22P02, column_name=zip_code``), never
