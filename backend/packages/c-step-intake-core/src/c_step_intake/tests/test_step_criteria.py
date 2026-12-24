@@ -44,6 +44,17 @@ class TestIncomeTable(unittest.TestCase):
         self.assertEqual(criteria.NOT_MET, check.status)
         self.assertIn('$59,478.01 is above $59,478 for', check.detail)
 
+    def test_fractions_of_a_cent_over_the_limit_are_shown(self):
+        check = economic(household_size=4,
+                         household_income=Decimal('59478.001'))
+        self.assertEqual(criteria.NOT_MET, check.status)
+        self.assertIn('$59,478.001 is above $59,478 for', check.detail)
+
+    def test_amounts_are_shown_with_whole_cents_or_none(self):
+        self.assertEqual('$20,000', criteria._money(Decimal('20000')))
+        self.assertEqual('$20,000.50', criteria._money(Decimal('20000.5')))
+        self.assertEqual('$20,000.10', criteria._money(Decimal('20000.10')))
+
     def test_no_income_and_no_indicator_is_not_met(self):
         check = economic(household_income=None)
         self.assertEqual(criteria.NOT_MET, check.status)
