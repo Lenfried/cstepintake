@@ -10,7 +10,7 @@ myst:
 # Docker images and CI status
 
 Until the intake add-on moved into this repository, CI and both Docker images failed from a fresh clone:
-the add-on had to be cloned by hand into the gitignored `backend/sources/`, and nothing else fetched it.
+the add-on had to be cloned by hand into `backend/sources/`, which git ignores, and nothing else fetched it.
 CI had failed on that since 2026-10-19.
 
 ## What changed
