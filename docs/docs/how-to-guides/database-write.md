@@ -49,6 +49,8 @@ The row holds applicants' names, birth dates, addresses and household income.
 Without `sslmode`, the backend never checks the database server's certificate, and it sends the row unencrypted if the server does not offer encryption.
 The add-on does not check the setting itself, so ask IT whether the database server accepts encrypted connections and which certificate authority signed its certificate.
 `sslrootcert` is the path to that certificate authority's certificate on the backend.
+Also ask which hostname or IP address the certificate names: `verify-full` refuses the connection unless it matches the host in the connection string.
+For the CUNY server, this has not been checked yet, so the production `sslmode` is not decided.
 
 Until `zip_code` is changed from `integer` to `text`, an application with a ZIP+4 cannot be accepted,
 and a leading zero (`06390`) is silently dropped.

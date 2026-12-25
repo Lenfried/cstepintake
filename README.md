@@ -92,6 +92,10 @@ see [The intake add-on](./docs/docs/concepts/intake-add-on.md) for how to read a
   - **`students` is the development table, used for testing.** The add-on writes to it for now.
   - **`step_student` is the production table.** Switch `TABLES` in
     [`field_map.py`](./backend/packages/c-step-intake-core/src/c_step_intake/db/field_map.py) back to it before going live.
+  - **Open question:** nobody has checked yet whether the CUNY database server accepts encrypted (TLS) connections,
+    so the `sslmode` in the production connection string is not decided.
+    Without one, the rows (names, birth dates, addresses, household income) go unencrypted if the server does not offer encryption.
+    [What has to be in place](./docs/docs/how-to-guides/database-write.md#what-has-to-be-in-place) lists what to ask IT.
 
 To submit and decide a test application, see [Try the application intake in Plone](./docs/docs/how-to-guides/try-it-in-plone.md).
 The add-on's [README](./backend/packages/c-step-intake-core/README.rst) and its
