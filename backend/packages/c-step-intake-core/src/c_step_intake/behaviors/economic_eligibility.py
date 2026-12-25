@@ -18,6 +18,23 @@ from zope import schema
 from zope.interface import provider
 
 
+#: The largest income the household_income column, a PostgreSQL integer, can
+#: hold. A larger one would make the insert, and so the accept, fail.
+MAX_INCOME = Decimal('2147483647')
+
+
+class InvalidIncome(schema.ValidationError):
+    __doc__ = _('Enter the income as an amount in US dollars.')
+
+
+def validate_income(value):
+    # Decimal('NaN') passes the type check, and comparing it with the minimum
+    # raises InvalidOperation, which REST reports as a server error.
+    if not value.is_finite():
+        raise InvalidIncome(value)
+    return True
+
+
 @provider(IFormFieldProvider)
 class IEconomicEligibility(model.Schema):
     """Household size, income and categorical disadvantage indicators."""
@@ -49,6 +66,8 @@ class IEconomicEligibility(model.Schema):
             'may leave this blank if you answer the question below instead.'
         ),
         min=Decimal('0'),
+        max=MAX_INCOME,
+        constraint=validate_income,
         required=False,
     )
 
