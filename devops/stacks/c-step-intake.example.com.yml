@@ -103,6 +103,10 @@ services:
       # Shared secret for the n8n staff-decision webhook; supplied by the
       # deploy environment, never committed. Must match the n8n credential.
       C_STEP_INTAKE_N8N_WEBHOOK_TOKEN: ${C_STEP_INTAKE_N8N_WEBHOOK_TOKEN:-}
+      # Connection string for the STEP student database, where accepting an
+      # application inserts its row. Contains a password: supplied by the
+      # deploy environment, never committed. Production must set it.
+      C_STEP_INTAKE_DB_DSN: ${C_STEP_INTAKE_DB_DSN:-}
     volumes:
       - vol-site-data:/data
     networks:

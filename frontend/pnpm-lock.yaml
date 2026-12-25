@@ -121,24 +121,11 @@ importers:
         version: link:packages/volto-c-step-intake
       volto-c-step-intake-core:
         specifier: workspace:*
-        version: link:../backend/sources/c-step-intake-core/frontend
+        version: link:packages/volto-c-step-intake-core
     devDependencies:
       mrs-developer:
         specifier: ^2.2.0
         version: 2.3.2
-
-  ../backend/sources/c-step-intake-core/frontend:
-    dependencies:
-      react:
-        specifier: ^18.2.0
-        version: 18.2.0
-      semantic-ui-react:
-        specifier: ^2.1.5
-        version: 2.1.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
-    devDependencies:
-      vitest:
-        specifier: ^3.1.2
-        version: 3.2.7(@types/debug@4.1.13)(@types/node@24.19.0)(@vitest/ui@3.2.7)(jiti@2.7.0)(jsdom@28.1.0(@noble/hashes@1.8.0))(less@3.13.1)(lightningcss@1.33.0)(sass@1.58.0)(terser@5.51.2)(yaml@2.9.1)
 
   core/packages/components:
     dependencies:
@@ -1370,7 +1357,7 @@ importers:
         version: 18.2.0(react@18.2.0)
       volto-c-step-intake-core:
         specifier: workspace:*
-        version: link:../../../backend/sources/c-step-intake-core/frontend
+        version: link:../volto-c-step-intake-core
     devDependencies:
       '@plone/registry':
         specifier: workspace:*
@@ -1396,6 +1383,22 @@ importers:
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
+      vitest:
+        specifier: ^3.1.2
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@24.19.0)(@vitest/ui@3.2.7)(jiti@2.7.0)(jsdom@28.1.0(@noble/hashes@1.8.0))(less@3.13.1)(lightningcss@1.33.0)(sass@1.58.0)(terser@5.51.2)(yaml@2.9.1)
+
+  packages/volto-c-step-intake-core:
+    dependencies:
+      react:
+        specifier: ^18.2.0
+        version: 18.2.0
+      react-redux:
+        specifier: ^8.1.2
+        version: 8.1.2(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(redux@4.2.1)
+      semantic-ui-react:
+        specifier: ^2.1.5
+        version: 2.1.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+    devDependencies:
       vitest:
         specifier: ^3.1.2
         version: 3.2.7(@types/debug@4.1.13)(@types/node@24.19.0)(@vitest/ui@3.2.7)(jiti@2.7.0)(jsdom@28.1.0(@noble/hashes@1.8.0))(less@3.13.1)(lightningcss@1.33.0)(sass@1.58.0)(terser@5.51.2)(yaml@2.9.1)
@@ -7034,6 +7037,7 @@ packages:
   image-size@0.5.5:
     resolution: {integrity: sha512-6TDAlDPZxUFCv+fuOkIoXT/V/f3Qbq8e37p+YOiYrUv3v9cc3/6x78VdfPgFVaB9dZYeLUfKgHRebpkm/oP2VQ==}
     engines: {node: '>=0.10.0'}
+    deprecated: Please migrate to image-size@2.x
     hasBin: true
 
   immer@10.2.0:
@@ -7995,6 +7999,7 @@ packages:
   marked-terminal@7.3.0:
     resolution: {integrity: sha512-t4rBvPsHc57uE/2nJOLmMbZCQ4tgAccAED3ngXQqW6g+TxA488JzJ+FK3lQkzBQOI1mRV/r/Kq+1ZlJ4D0owQw==}
     engines: {node: '>=16.0.0'}
+    deprecated: Contains a bug, please upgrade to 7.3.1
     peerDependencies:
       marked: '>=1 <16'
 
@@ -8286,6 +8291,7 @@ packages:
 
   node-abort-controller@3.1.1:
     resolution: {integrity: sha512-AGK2yQKIjRuqnc6VkX2Xj5d+QW8xZ87pa1UK6yA6ouUyuxfHuMP6umE5QK7UmTeOAymo+Zx1Fxiuw9rVx8taHQ==}
+    deprecated: This package is no longer needed on supported Node.js versions. Node.js 16+ includes AbortController and AbortSignal as built-in globals. All Node.js versions requiring this polyfill are end-of-life. Use the built-in globals instead.
 
   node-emoji@2.2.0:
     resolution: {integrity: sha512-Z3lTE9pLaJF47NyMhd4ww1yFTAP8YhYI8SleJiHzM46Fgpm5cnNzSl9XfzFNqbaz+VlJrIj3fXQ4DeN1Rjm6cw==}

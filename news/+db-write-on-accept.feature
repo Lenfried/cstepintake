@@ -1,0 +1,1 @@
+Accepting an application now inserts the student's row into the STEP student database (`step_student`), as part of the same save: if the insert fails, the accept is undone. Set the `C_STEP_INTAKE_DB_DSN` environment variable on the backend. The intake add-on now depends on `psycopg2`.

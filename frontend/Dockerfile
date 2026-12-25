@@ -3,6 +3,7 @@ ARG VOLTO_VERSION=latest
 FROM plone/frontend-builder:${VOLTO_VERSION} AS builder
 
 COPY --chown=node packages/volto-c-step-intake /app/packages/volto-c-step-intake
+COPY --chown=node packages/volto-c-step-intake-core /app/packages/volto-c-step-intake-core
 COPY --chown=node volto.config.js /app/
 COPY --chown=node package.json /app/package.json.temp
 COPY --chown=node mrs.developer.json /app/

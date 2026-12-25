@@ -98,6 +98,10 @@ linkcheck_ignore = [
     r"https://github.com/Lenfried/c_step_intake/issues/new",  # requires auth
     # Ignore github.com pages with anchors
     r"https://github.com/.*#.*",
+    # Links to this repository's own files point at main, so a branch that adds
+    # a file and links to it would fail until it is merged. Sphinx cannot check
+    # them against the branch being built.
+    r"https://github\.com/Lenfried/cstepintake/(blob|tree)/main/",
     # Ignore other specific anchors
 ]
 linkcheck_allowed_redirects = {  # TODO: Confirm usage of linkcheck_allowed_redirects

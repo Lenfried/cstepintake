@@ -15,7 +15,10 @@ the add-on posts an event to an n8n webhook, and the n8n workflow emails the stu
 The automatic check's own transitions are not posted, only human decisions.
 The event carries no applicant details; n8n looks the student up through the REST API.
 It is sent after the change is saved, and if n8n is down the decision still goes through and the error is logged.
-The add-on's README has the payload format.
+When the [database write](database-write.md) is configured, an accept is saved only once the student's row is in the database;
+if that insert fails, the accept is undone and nothing is posted.
+The n8n workflow must not insert the student itself.
+The add-on's [README](https://github.com/Lenfried/cstepintake/blob/main/backend/packages/c-step-intake-core/README.rst) has the payload format.
 
 ## The three settings
 
