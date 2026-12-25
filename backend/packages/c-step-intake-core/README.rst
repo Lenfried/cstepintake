@@ -200,11 +200,16 @@ Configuration:
   logged on each one, so **production must set it**.
 - **Encryption:** when the database is on another machine, keep
   ``sslmode=verify-full`` and ``sslrootcert`` (the certificate authority that
-  signed the database server's certificate) in the connection string. Without ``sslmode``, libpq never checks the server's
-  certificate and sends the row, with applicants' birth dates, addresses and
-  income, unencrypted if the server does not offer encryption. The add-on
-  does not enforce this; whether the server accepts encrypted connections is
-  for IT to confirm.
+  signed the database server's certificate) in the connection string.
+  Without ``sslmode``, libpq never checks the server's certificate and sends
+  the row, with applicants' birth dates, addresses and income, unencrypted if
+  the server does not offer encryption. The add-on does not enforce this.
+
+  **Open question:** nobody has checked yet whether the production database
+  server accepts encrypted connections, so the production ``sslmode`` is not
+  decided. Ask IT whether it does, which certificate authority signed its
+  certificate, and which hostname or IP address the certificate names (it
+  must match the host in the connection string).
 - **Database account:** needs ``INSERT`` on ``step_student`` (and
   ``cstep_student`` once it exists), plus ``SELECT`` on its ``student_id``
   column: ``ON CONFLICT ("student_id")`` reads that column, and without it
