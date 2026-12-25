@@ -6,10 +6,12 @@ the field. A plain zope.interface.Invalid raised from a field constraint is
 neither, so it escaped as a server error instead of a message on the field.
 """
 from c_step_intake.behaviors import applicant_identity
+from c_step_intake.behaviors import economic_eligibility
 from c_step_intake.content import cstep_application
 from c_step_intake.testing import C_STEP_INTAKE_INTEGRATION_TESTING
 from c_step_intake.tests.test_eligibility_rules import cstep_payload
 from c_step_intake.tests.test_eligibility_rules import step_payload
+from decimal import Decimal
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
 from plone.dexterity.utils import createContentInContainer
@@ -17,6 +19,7 @@ from plone.restapi.interfaces import IDeserializeFromJson
 from zExceptions import BadRequest
 from zope.component import getMultiAdapter
 from zope.schema import ValidationError
+from zope.schema.interfaces import TooBig
 
 import json
 import unittest
@@ -52,6 +55,22 @@ class TestConstraints(unittest.TestCase):
                 validate, value,
                 'Enter the two-letter state abbreviation in capitals, '
                 'e.g. NY.')
+
+    def test_income_must_be_a_finite_amount(self):
+        validate = economic_eligibility.validate_income
+        self.assertTrue(validate(Decimal('59478.01')))
+        for value in ('NaN', 'sNaN', 'Infinity'):
+            self.assert_rejected(
+                validate, Decimal(value),
+                'Enter the income as an amount in US dollars.')
+
+    def test_income_fits_the_database_column(self):
+        field = economic_eligibility.IEconomicEligibility['household_income']
+        field.validate(Decimal('2147483647'))
+        with self.assertRaises(TooBig):
+            field.validate(Decimal('2147483648'))
+        with self.assertRaises(TooBig):
+            field.validate(Decimal('1E+28'))
 
     def test_emplid(self):
         validate = cstep_application.validate_emplid
@@ -103,6 +122,16 @@ class TestRestFieldErrors(unittest.TestCase):
         self.assertEqual(
             'Enter a 5-digit ZIP code, optionally as 12345-6789.',
             errors['zip_code'])
+
+    def test_income(self):
+        # Volto sends the number as text.
+        errors = self.patch(self.step(), household_income='NaN')
+        self.assertEqual(
+            {'household_income': 'Enter the income as an amount in US '
+                                 'dollars.'},
+            errors)
+        errors = self.patch(self.step(), household_income='2147483648')
+        self.assertEqual({'household_income'}, set(errors))
 
     def test_cstep_fields(self):
         errors = self.patch(self.cstep(), emplid='1234567', consent=False)

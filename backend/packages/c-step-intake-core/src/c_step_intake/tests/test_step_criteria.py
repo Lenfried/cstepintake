@@ -54,6 +54,28 @@ class TestIncomeTable(unittest.TestCase):
         self.assertEqual('$20,000', criteria._money(Decimal('20000')))
         self.assertEqual('$20,000.50', criteria._money(Decimal('20000.5')))
         self.assertEqual('$20,000.10', criteria._money(Decimal('20000.10')))
+        self.assertEqual('$20,000', criteria._money(Decimal('20000.000')))
+
+    def test_amounts_past_28_digits_are_shown_in_full(self):
+        # Decimal arithmetic (% 1, round) raises InvalidOperation past the
+        # default context's 28 digits, which used to stop the submit.
+        check = economic(household_size=4, household_income=Decimal('1E+28'))
+        self.assertEqual(criteria.NOT_MET, check.status)
+        self.assertIn('$10,000,000,000,000,000,000,000,000,000 is above',
+                      check.detail)
+        self.assertEqual(
+            '$100,000,000,000,000,000,000,000,000.01',
+            criteria._money(Decimal('100000000000000000000000000.01')))
+
+    def test_extreme_exponents_stay_short(self):
+        self.assertEqual('$1E-1000000',
+                         criteria._money(Decimal('1E-1000000')))
+        self.assertEqual('$1E+1000000',
+                         criteria._money(Decimal('1E+1000000')))
+        check = economic(household_size=4,
+                         household_income=Decimal('1E-1000000'))
+        self.assertEqual(criteria.MET, check.status)
+        self.assertLess(len(check.detail), 100)
 
     def test_no_income_and_no_indicator_is_not_met(self):
         check = economic(household_income=None)

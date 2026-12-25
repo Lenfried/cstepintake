@@ -63,6 +63,14 @@ It contains a password, so it is never committed.
   [`devops/stacks/c-step-intake.example.com.yml`](https://github.com/Lenfried/cstepintake/blob/main/devops/stacks/c-step-intake.example.com.yml)
   pass the variable to the backend container. Locally, put it in the git-ignored `.env` file next to `docker-compose.yml`.
   It points at the student database, not the stack's own PostgreSQL that stores the Plone site.
+- **In `.env`:** put the value in single quotes:
+
+  ```shell
+  C_STEP_INTAKE_DB_DSN='postgresql://intake_writer:PASSWORD@db.example.edu/step?sslmode=verify-full&sslrootcert=/etc/ssl/certs/student-db-ca.pem'
+  ```
+
+  The shell command below runs `.env` as shell code. Unquoted, the `&` ends the assignment, so the variable stays unset and accepts go through without a row.
+  Docker Compose removes the quotes.
 - **Backend without Docker:** `make backend-start` does not read `.env`. Load it first:
 
   ```shell

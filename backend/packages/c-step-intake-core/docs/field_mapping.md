@@ -108,6 +108,9 @@ than one query with a `WHERE program = …`.
 economic disadvantage categorically instead of disclosing a dollar figure.
 The live column is `integer`, so cents are dropped at write; that's fine for
 an annual household figure, but it is a decision rather than an accident.
+The form refuses an income above 2,147,483,647, the most an `integer` column
+holds, so a mistyped figure is caught on the form instead of failing the
+accept.
 
 `household_size` is an integer 1–9, where **9 means "9 or more"**.
 

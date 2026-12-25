@@ -86,16 +86,26 @@ class Assessment:
         }
 
 
+#: Above this many digits and zeros, an amount is shown as Decimal writes it
+#: (1E-1000000) instead of in full, which would take a million characters.
+_MONEY_DIGITS = 40
+
+
 def _money(amount):
     # Never rounded: the income field takes any number of decimal places, and
     # rounding an amount just over a limit would explain a "not met" as, say,
     # "$59,478 is above $59,478". Whole amounts show no cents, others at least
-    # two decimal places and every digit entered.
-    if not amount % 1:
-        return '${0:,.0f}'.format(amount)
-    if amount == round(amount, 2):
-        return '${0:,.2f}'.format(amount)
-    return '${0:,f}'.format(amount)
+    # two decimal places and every digit entered. Built from the formatted
+    # digits, not by Decimal arithmetic, which fails past 28 digits.
+    amount = Decimal(amount)
+    _, digits, exponent = amount.as_tuple()
+    if not amount.is_finite() or len(digits) + abs(exponent) > _MONEY_DIGITS:
+        return '${0}'.format(amount)
+    whole, _, fraction = '{0:,f}'.format(amount).partition('.')
+    fraction = fraction.rstrip('0')
+    if not fraction:
+        return '$' + whole
+    return '${0}.{1}'.format(whole, fraction.ljust(2, '0'))
 
 
 def check_residency(payload):
