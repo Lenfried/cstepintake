@@ -67,6 +67,14 @@ class TestFieldMap(unittest.TestCase):
                 'program_status',
                 [m.column for m in field_map.columns_for(program)])
 
+    def test_production_tables(self):
+        # Spelled out here, not read from TABLES: the writer test takes its
+        # expected table from field_map, so only this test notices a wrong
+        # table name.
+        self.assertEqual('step_student', field_map.table_for(field_map.STEP))
+        self.assertEqual('cstep_student',
+                         field_map.table_for(field_map.CSTEP))
+
     def test_each_program_has_its_own_table(self):
         self.assertNotEqual(
             field_map.table_for(field_map.STEP),

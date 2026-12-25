@@ -127,6 +127,7 @@ class TestWriteRows(ApplicationMixin, unittest.TestCase):
         connect, join = self.write()
         connect.assert_called_once_with(DSN)
         row = to_row(self.application)
+        # The writer uses field_map's table; test_field_map checks its name.
         self.connection.cursor.return_value.execute.assert_called_once_with(
             writer.insert_statement(field_map.table_for(field_map.STEP),
                                     tuple(row)),
