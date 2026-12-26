@@ -33,7 +33,7 @@ never the error text, which can quote applicant data.
 | Piece | Where | Value |
 |---|---|---|
 | Connection string | Environment variable `C_STEP_INTAKE_DB_DSN` on the backend | A libpq connection string that requires a verified TLS connection, for example `postgresql://intake_writer:PASSWORD@db.example.edu/step?sslmode=verify-full&sslrootcert=/etc/ssl/certs/student-db-ca.pem`. Empty turns the write off. |
-| Database user | The student database | A user with `INSERT` on `step_student` and `SELECT` on its `student_id` column, and nothing else. `ON CONFLICT (student_id)` reads that column, so without `SELECT` every insert fails. |
+| Database user | The student database | A user with `INSERT` on `step_student` and `SELECT` on its `student_id` column, plus what it needs to connect, and nothing else. `ON CONFLICT (student_id)` reads that column, so without `SELECT` every insert fails. |
 | Table | The student database | `student_id` is the primary key or has a unique constraint. `zip_code` is `text`. `exit_date` allows nulls or has a default, because Plone never writes it. Plone writes `program_status` as `Active`. |
 
 If the connection string is not set, accepts still go through, without a row, and a warning is logged on every accept.
@@ -55,7 +55,7 @@ It contains a password, so it is never committed.
   [`devops/stacks/c-step-intake.example.com.yml`](https://github.com/Lenfried/cstepintake/blob/main/devops/stacks/c-step-intake.example.com.yml)
   pass the variable to the backend container. Locally, put it in the git-ignored `.env` file next to `docker-compose.yml`.
   Start from [`.env.example`](https://github.com/Lenfried/cstepintake/blob/main/.env.example), which also lists what the production database needs.
-  It points at the student database, not the stack's own PostgreSQL that stores the Plone site.
+  The connection string points at the student database. The stack has no PostgreSQL of its own: it stores the Plone site in a Docker volume.
 - **In `.env`:** put the value in single quotes:
 
   ```shell
@@ -77,7 +77,8 @@ and 5 seconds for the insert, because the staff member's click waits for it.
 ## Test it against a development database
 
 Use a separate development **database** whose table has the same name and structure as the real one.
-`--schema-only` copies the columns, constraints and defaults without any student data:
+`--schema-only` copies the columns, constraints and defaults without any student data.
+It needs an account that can read the real table's definition, so IT may have to run it:
 
 ```shell
 createdb step_dev
@@ -101,7 +102,8 @@ Give test applicants an address such as `@example.edu`, so their rows are easy t
 
 ## The PostgreSQL driver
 
-The add-on depends on `psycopg2`, the same package the backend image already builds for RelStorage.
+The add-on depends on `psycopg2`, the PostgreSQL driver the Plone backend image already builds for RelStorage,
+Plone's optional PostgreSQL storage (this project does not use it).
 PyPI has prebuilt `psycopg2` wheels for Windows only. On Linux and macOS `make install` compiles it,
 which needs a C compiler, the PostgreSQL client library with its `pg_config` program, and the Python headers:
 

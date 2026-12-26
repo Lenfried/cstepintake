@@ -4,7 +4,13 @@
 [![Black code style](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 [![CI](https://github.com/Lenfried/cstepintake/actions/workflows/main.yml/badge.svg)](https://github.com/Lenfried/cstepintake/actions/workflows/main.yml)
 
-A new project using Plone 6.
+The Plone 6 site where students apply to STEP (the Science and Technology Entry Program) and staff review and decide their applications.
+Accepting an application adds the student to the STEP student database, a PostgreSQL database on a CUNY server,
+and an n8n workflow emails the student about each decision.
+The site is built on the intake add-on in this repository, which also has forms for CSTEP
+(the Collegiate Science and Technology Entry Program); those are off by default.
+
+Before going live, read [Hand off the intake add-on for production](./docs/docs/how-to-guides/production-handoff.md).
 
 ## Quick Start
 
@@ -13,7 +19,8 @@ A new project using Plone 6.
 -   An [operating system](https://6.docs.plone.org/install/create-project-cookieplone.html#prerequisites-for-installation) that runs all the requirements mentioned.
 -   [uv](https://6.docs.plone.org/install/create-project-cookieplone.html#uv)
 -   [nvm](https://6.docs.plone.org/install/create-project-cookieplone.html#nvm)
--   [Node.js and pnpm](https://6.docs.plone.org/install/create-project.html#node-js) 24
+-   Python 3.13 or later
+-   [Node.js](https://6.docs.plone.org/install/create-project.html#node-js) 24 and pnpm
 -   [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make)
 -   [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git)
 -   [Docker](https://docs.docker.com/get-started/get-docker/) (optional)
@@ -28,15 +35,17 @@ A new project using Plone 6.
     cd c-step-intake
     ```
 
-2.  Install this code base. The intake add-on is part of this repository, so there is nothing else to fetch.
-    On Linux, install `libpq-dev` and `python3-dev` first: the add-on's `psycopg2` dependency compiles against them.
+2.  Install this code base, including the intake add-on.
+    The add-on's `psycopg2` dependency is compiled during the install. On Debian or Ubuntu, install `build-essential`, `libpq-dev`
+    and the headers for your Python version (for example `python3.13-dev`) first.
+    [The PostgreSQL driver](./docs/docs/how-to-guides/database-write.md#the-postgresql-driver) lists what macOS needs.
 
     ```shell
     make install
     ```
 
 
-### Fire Up the Servers
+### Start the servers
 
 1.  Create a new Plone site on your first run.
 
@@ -56,8 +65,6 @@ A new project using Plone 6.
     make frontend-start
     ```
 
-Voila! Your Plone site should be live and kicking!
-
 ## Intake add-on
 
 The STEP/CSTEP application intake is a Plone add-on (Python package `c_step_intake`) that lives in this repository:
@@ -67,11 +74,11 @@ The STEP/CSTEP application intake is a Plone add-on (Python package `c_step_inta
 
 It used to be a separate repository, [Lenfried/c-step-intake](https://github.com/Lenfried/c-step-intake),
 and was merged in with its history. Its commits used the old repository's paths, so `git log` on the new path stops at the merge;
-see [The intake add-on](./docs/docs/concepts/intake-add-on.md) for how to read a file's earlier history.
-[The intake add-on](./docs/docs/concepts/intake-add-on.md) explains how it is wired in.
+see [The intake add-on](./docs/docs/concepts/intake-add-on.md), which explains how to read a file's earlier history
+and how the add-on is wired in.
 
-> **Note:** CI builds both images with the add-on in them. [Docker images and CI status](./docs/docs/reference/docker-and-ci-status.md)
-> covers what changed, including why `make install` no longer runs mxdev.
+> **Note:** [Docker images and CI status](./docs/docs/reference/docker-and-ci-status.md) describes how CI builds
+> the backend and frontend images with the add-on in them, and how dependency versions are pinned.
 
 ### What the add-on does
 
@@ -127,24 +134,19 @@ Run the Volto add-on's tests from `frontend`:
 pnpm --filter volto-c-step-intake-core exec vitest run
 ```
 
-### Local Stack Deployment
+### Run the Docker stack locally
 
-> **Note:** this has not been tried since the add-on moved into this repository; see the note under [Intake add-on](#intake-add-on).
+> **Note:** this stack has not been tested with the add-on yet, so expect to fix things the first time.
 
-Deploy a local Docker Compose environment that includes the following.
-
-- Docker images for Backend and Frontend
-- A stack with a Traefik router and a PostgreSQL database
-- Accessible at [http://c-step-intake.localhost](http://c-step-intake.localhost)
-
-Run the following commands in a shell session.
+The local Docker Compose stack runs the backend and frontend images behind a Traefik router.
+The Plone site is stored in a Docker volume; the stack has no PostgreSQL of its own.
+The site is at [http://c-step-intake.localhost](http://c-step-intake.localhost).
+To try the database write or the n8n webhook in it, first copy [`.env.example`](./.env.example) to `.env` and fill it in.
 
 ```shell
 make stack-create-site
 make stack-start
 ```
-
-And... you're all set! Your Plone site is up and running locally!
 
 ## Documentation
 
@@ -155,27 +157,23 @@ More documentation is in [`docs/docs/`](./docs/docs/):
 - [Set up the new-application email](./docs/docs/how-to-guides/new-application-email.md)
 - [Set up the staff-decision webhook to n8n](./docs/docs/how-to-guides/n8n-webhook.md)
 - [Set up the database write on acceptance](./docs/docs/how-to-guides/database-write.md)
+- [Hand off the intake add-on for production](./docs/docs/how-to-guides/production-handoff.md)
 - [Docker images and CI status](./docs/docs/reference/docker-and-ci-status.md)
 
 ## Project structure
 
-This monorepo consists of the following distinct sections:
+- `backend/`: the Plone backend, installed with uv. It holds the project's own policy package `c.step.intake` in `src/`,
+  and the intake add-on, Python package `c_step_intake`, in `packages/c-step-intake-core`. They are separate packages.
+- `frontend/`: the Volto frontend, with the add-on's Volto package in `packages/volto-c-step-intake-core`.
+- `devops/`: the Docker Swarm stack for deployment, with `example.com` placeholders.
+- `docs/`: this project's documentation.
+- `n8n/`: the n8n workflow that emails students about staff decisions.
 
-- **backend**: Houses the API and Plone installation, utilizing pip instead of buildout, and includes a policy package named c.step.intake.
-- **frontend**: Contains the React (Volto) package.
-- **devops**: Encompasses Docker stack, Ansible playbooks, and cache settings.
-- **docs**: Scaffold for writing documentation for your project.
-
-### Why this structure?
-
-- All necessary codebases to run the site are contained within the repository (excluding existing add-ons for Plone and React).
-- Specific GitHub Workflows are triggered based on changes in each codebase (refer to .github/workflows).
-- Simplifies the creation of Docker images for each codebase.
-- Demonstrates Plone installation/setup without buildout.
+CI (`.github/workflows/main.yml`) runs the backend, frontend and docs jobs only for the parts a change touches.
 
 ## Code quality assurance
 
-To check your code against quality standards, run the following shell command.
+To format the code base and then lint it, run the following shell command.
 
 ```shell
 make check
@@ -183,7 +181,7 @@ make check
 
 ### Format the codebase
 
-To format and rewrite the code base, ensuring it adheres to quality standards, run the following shell command.
+To format the code base, run the following shell command. It rewrites files in place.
 
 ```shell
 make format
@@ -199,10 +197,11 @@ make format
 
 Formatters can also be run within the `backend` or `frontend` folders.
 
-### Linting the codebase
-or `lint`:
+### Lint the codebase
 
- ```shell
+To check the code without changing it, run the following shell command.
+
+```shell
 make lint
 ```
 
@@ -221,7 +220,7 @@ Linters can be run individually within the `backend` or `frontend` folders.
 
 ## Internationalization
 
-Generate translation files for Plone and Volto with ease:
+Generate translation files for Plone and Volto:
 
 ```shell
 make i18n
@@ -229,4 +228,4 @@ make i18n
 
 ## Credits and acknowledgements
 
-Generated using [Cookieplone (2.0.0)](https://github.com/plone/cookieplone) and [cookieplone-templates (db76a81)](https://github.com/plone/cookieplone-templates/commit/db76a81d89db7ed23d6873e5323bdbfc63cd6197) on 2026-09-26 18:54:55.210360. A special thanks to all contributors and supporters!
+Generated using [Cookieplone (2.0.0)](https://github.com/plone/cookieplone) and [cookieplone-templates (db76a81)](https://github.com/plone/cookieplone-templates/commit/db76a81d89db7ed23d6873e5323bdbfc63cd6197) on 2026-09-26 18:54:55.210360.
