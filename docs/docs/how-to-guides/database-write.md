@@ -34,7 +34,7 @@ never the error text, which can quote applicant data.
 |---|---|---|
 | Connection string | Environment variable `C_STEP_INTAKE_DB_DSN` on the backend | A libpq connection string that requires a verified TLS connection, for example `postgresql://intake_writer:PASSWORD@db.example.edu/step?sslmode=verify-full&sslrootcert=/etc/ssl/certs/student-db-ca.pem`. Empty turns the write off. |
 | Database user | The student database | A user with `INSERT` on `step_student` and `SELECT` on its `student_id` column, and nothing else. `ON CONFLICT (student_id)` reads that column, so without `SELECT` every insert fails. |
-| Table | The student database | `student_id` is the primary key or has a unique constraint. `zip_code` is `text`. `program_status` and `exit_date` allow nulls or have defaults, because Plone never writes them. |
+| Table | The student database | `student_id` is the primary key or has a unique constraint. `zip_code` is `text`. `exit_date` allows nulls or has a default, because Plone never writes it. Plone writes `program_status` as `Active`. |
 
 If the connection string is not set, accepts still go through, without a row, and a warning is logged on every accept.
 Production must set it.
@@ -46,9 +46,6 @@ The add-on does not check the setting itself, so ask IT whether the database ser
 `sslrootcert` is the path to that certificate authority's certificate on the backend.
 Also ask which hostname or IP address the certificate names: `verify-full` refuses the connection unless it matches the host in the connection string.
 For the CUNY server, this has not been checked yet, so the production `sslmode` is not decided.
-
-Until `zip_code` is changed from `integer` to `text`, an application with a ZIP+4 cannot be accepted,
-and a leading zero (`06390`) is silently dropped.
 
 ## Where the connection string is set
 

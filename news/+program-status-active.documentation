@@ -1,0 +1,1 @@
+"Set up the database write on acceptance" says that Plone writes `program_status` as `Active`, and no longer says that `zip_code` still has to be changed to `text`.
