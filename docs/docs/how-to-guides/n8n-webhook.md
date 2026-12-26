@@ -38,6 +38,7 @@ The token is never committed.
   [`devops/stacks/c-step-intake.example.com.yml`](https://github.com/Lenfried/cstepintake/blob/main/devops/stacks/c-step-intake.example.com.yml)
   pass the variable to the backend container.
   Locally, its value comes from a `.env` file next to `docker-compose.yml`, which is git-ignored.
+  Start from [`.env.example`](https://github.com/Lenfried/cstepintake/blob/main/.env.example).
 - **Backend without Docker:** `make backend-start` does not read `.env`. Load it first:
 
   ```shell
