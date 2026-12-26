@@ -54,6 +54,7 @@ It contains a password, so it is never committed.
 - **Docker Compose:** [`docker-compose.yml`](https://github.com/Lenfried/cstepintake/blob/main/docker-compose.yml) and
   [`devops/stacks/c-step-intake.example.com.yml`](https://github.com/Lenfried/cstepintake/blob/main/devops/stacks/c-step-intake.example.com.yml)
   pass the variable to the backend container. Locally, put it in the git-ignored `.env` file next to `docker-compose.yml`.
+  Start from [`.env.example`](https://github.com/Lenfried/cstepintake/blob/main/.env.example), which also lists what the production database needs.
   It points at the student database, not the stack's own PostgreSQL that stores the Plone site.
 - **In `.env`:** put the value in single quotes:
 
