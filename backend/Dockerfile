@@ -6,10 +6,11 @@ COPY . /src
 WORKDIR /src
 
 # Install package
+# --locked: install exactly uv.lock, and fail if it no longer matches
+# pyproject.toml instead of resolving again.
 RUN --mount=type=cache,target=/root/.cache \
-    --mount=type=bind,source=mx.ini,target=mx.ini \
-    uv tool run mxdev[uv] -c mx.ini && \
     uv sync \
+        --locked \
         --no-dev \
         --no-group test \
         --group container \

@@ -1,0 +1,1 @@
+`make install` and the backend images no longer run mxdev, and `mx.ini` is removed. mxdev 5.4.1 emptied the version pins in `pyproject.toml`, and the image builds then resolved without them. The images now install with `uv sync --locked`, so they get exactly what `uv.lock` lists, and the build stops if `uv.lock` is out of date.
