@@ -115,7 +115,7 @@ The add-on's [`field_mapping.md`](https://github.com/Lenfried/cstepintake/blob/m
 
 - **STEP rules:** Does free or reduced-price lunch, public assistance or foster care count regardless of income (Q2)?
   Is the GPA on a 0–100 or a 4.0 scale (Q4)? Someone should also check the 2026–2027 income table in the add-on's
-  `eligibility/step_criteria.py` against NYSED's published one.
+  `eligibility/step_criteria.py` against the table NYSED publishes.
 - **Data:** Should race and ethnicity be separate questions (Q5)? Is `current_grade` always a whole number from 7 to 12 (Q9)?
 - **CSTEP only, which is off:** Does underrepresented-minority status qualify on its own (Q1)?
   Is the clarification statement the applicant's answer or a staff judgment (Q3)? Which majors count (Q7)?
