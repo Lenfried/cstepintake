@@ -87,12 +87,15 @@ see [The intake add-on](./docs/docs/concepts/intake-add-on.md) for how to read a
 - **New-application email** to staff: [Set up the new-application email](./docs/docs/how-to-guides/new-application-email.md).
 - **Staff-decision webhook:** accept, reject and request-more-information decisions are posted to n8n,
   which emails the student and staff: [Set up the staff-decision webhook to n8n](./docs/docs/how-to-guides/n8n-webhook.md).
-- **Database write on acceptance:** accepting an application inserts the student's row into `step_student`.
+- **Database write on acceptance:** accepting an application inserts the student's row into the STEP student table.
   If the insert fails, the accept is undone: [Set up the database write on acceptance](./docs/docs/how-to-guides/database-write.md).
-  **Open question:** nobody has checked yet whether the CUNY database server accepts encrypted (TLS) connections,
-  so the `sslmode` in the production connection string is not decided.
-  Without one, the rows (names, birth dates, addresses, household income) go unencrypted if the server does not offer encryption.
-  [What has to be in place](./docs/docs/how-to-guides/database-write.md#what-has-to-be-in-place) lists what to ask IT.
+  - **`students` is the development table, used for testing.** The add-on writes to it for now.
+  - **`step_student` is the production table.** Switch `TABLES` in
+    [`field_map.py`](./backend/packages/c-step-intake-core/src/c_step_intake/db/field_map.py) back to it before going live.
+  - **Open question:** nobody has checked yet whether the CUNY database server accepts encrypted (TLS) connections,
+    so the `sslmode` in the production connection string is not decided.
+    Without one, the rows (names, birth dates, addresses, household income) go unencrypted if the server does not offer encryption.
+    [What has to be in place](./docs/docs/how-to-guides/database-write.md#what-has-to-be-in-place) lists what to ask IT.
 
 To submit and decide a test application, see [Try the application intake in Plone](./docs/docs/how-to-guides/try-it-in-plone.md).
 The add-on's [README](./backend/packages/c-step-intake-core/README.rst) and its

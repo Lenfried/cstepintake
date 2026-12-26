@@ -36,7 +36,9 @@ BOTH = (STEP, CSTEP)
 #: Table per program.
 #: The STEP name is confirmed; the CSTEP one is tentative.
 TABLES = {
-    STEP: 'step_student',
+    # TEMPORARY: writing to a test table while the acceptance write is
+    # being tried out. Restore 'step_student' before this goes live.
+    STEP: 'students',
     CSTEP: 'cstep_student',  # tentative: the CSTEP table does not exist yet
 }
 
