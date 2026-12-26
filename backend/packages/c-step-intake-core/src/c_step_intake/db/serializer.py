@@ -97,6 +97,10 @@ def _accepted_date(obj):
     return None
 
 
+def _program_status(obj):
+    return field_map.STATUS_ON_ACCEPT
+
+
 #: Column name -> how to compute it from the object.
 DERIVED = {
     'student_id': _student_id,
@@ -106,6 +110,7 @@ DERIVED = {
     'major_at_application': _major_at_application,
     'school_name': _school_name,
     'accepted_date': _accepted_date,
+    'program_status': _program_status,
 }
 
 

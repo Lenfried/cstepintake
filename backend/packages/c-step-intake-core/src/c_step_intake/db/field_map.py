@@ -12,9 +12,9 @@ row goes to, which is why the insert needs ``table_for(program)`` alongside
 the row itself.
 
 A row is written only when an application is **accepted**. Undecided and
-rejected applications stay in Plone and never reach the table. Once a row
-exists the database owns it: ``program_status`` (enrolment status) is set by
-the insert or a column default and changed only on the database side, so the
+rejected applications stay in Plone and never reach the table. The insert
+sets ``program_status`` (enrolment status) to :data:`STATUS_ON_ACCEPT`. Once a
+row exists the database owns it and only the database side changes it, so the
 hand-off must insert and never update.
 
 The STEP mappings below are reconciled against the live STEP students table.
@@ -60,6 +60,11 @@ class Mapping:
     note: str = ''
 
 
+#: program_status of every row the add-on writes. A row is written only on
+#: acceptance, so a new row is always an active student.
+STATUS_ON_ACCEPT = 'Active'
+
+
 #: Target columns, reconciled against the live step_student table. Audit
 #: detail (decision reason, time, rules version) is not written to the
 #: database; it stays in Plone annotations.
@@ -92,9 +97,7 @@ APPLICATIONS = (
     Mapping('city', 'text', BOTH, field='city'),
     Mapping('state', 'text', BOTH, field='state'),
     Mapping('zip_code', 'text', BOTH, field='zip_code',
-            note='LIVE COLUMN IS integer -- IT must change it to text before '
-                 'go-live. ZIP+4 and leading zeros (NY 06390) are '
-                 'unstorable as an integer.'),
+            note='Text, so ZIP+4 and leading zeros (06390) are kept.'),
     Mapping('nys_resident', 'boolean', BOTH, field='nys_resident'),
 
     # --- household ------------------------------------------------------
@@ -161,6 +164,10 @@ APPLICATIONS = (
     Mapping('accepted_date', 'date', BOTH,
             note='Date of the accept transition. Always set, because a row '
                  'is only written on acceptance.'),
+    Mapping('program_status', 'text', BOTH,
+            note='Enrolment status. Always STATUS_ON_ACCEPT (Active) in the '
+                 'row Plone inserts; after that only the database side '
+                 'changes it, and Plone never updates an existing row.'),
 )
 
 #: Fields deliberately not written to PostgreSQL. Listing one here is a
@@ -176,10 +183,6 @@ UNMAPPED = {
 #: Columns on the live table that this add-on never populates. They belong to
 #: enrolment, which happens after acceptance and outside this add-on.
 NOT_POPULATED = {
-    'program_status': 'Enrolment status. Set by the insert (or a column '
-                      'default) when the row is created on acceptance, then '
-                      'owned by the database side. Plone never writes it and '
-                      'never updates an existing row.',
     'exit_date': 'Set when a student leaves the program; no application '
                  'analogue.',
 }

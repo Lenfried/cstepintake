@@ -1,0 +1,1 @@
+The row inserted on acceptance now sets `program_status` to `Active`, so new students show up wherever the table is filtered on active students. The docs no longer say that IT must change `zip_code` to `text`: the live column already is `text`.
