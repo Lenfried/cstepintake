@@ -85,7 +85,7 @@ than one query with a `WHERE program = …`.
 | Plone field | Column | Type | PII |
 |---|---|---|---|
 | *(derived: Plone UID)* | `student_id` | `uuid` | |
-| *(derived: creation date)* | `application_date` | `date` | |
+| *(derived: date of the first `submit`)* | `application_date` | `date` | |
 | *(derived: creation date)* | `created_date` | `date` | |
 | *(derived: modification date)* | `last_update` | `date` | |
 | `first_name` | `first_name` | `text` | ● |
@@ -117,7 +117,9 @@ accept.
 `other_economic_disadvantage` stores `public_assistance`, `foster_care` or
 `ward_of_state`.
 
-`application_date` and `created_date` currently hold the same value (see Q8).
+`application_date` is the date the student first submitted the application;
+a resubmission after a request for more information keeps it. `created_date`
+is when the student started the draft, so it can be earlier (see Q8).
 
 ### Stored values are codes, not prose
 
@@ -296,6 +298,7 @@ not completeness. An incomplete application can be accepted and written.
 ## 9. Open questions
 
 Q1–Q3 and Q7 change the *rules*; Q4–Q6 and Q8–Q10 change the *columns*.
+Q6, Q8 and Q10 are resolved.
 
 **Q1 — Does underrepresented-minority status establish eligibility on its
 own?** CSTEP eligibility is normally "historically underrepresented minority
@@ -330,9 +333,10 @@ and race as multi-select. The current single combined field cannot produce
 those two report fields, and changing it later is a data migration. Cheap to
 fix now; expensive after the first cohort.
 
-**Q6 — Retention.** Rejected and undecided applications live only in Plone. How long are they kept, and is there a
-purge requirement? This affects whether the mapping needs a
-`retention_expires_at` column.
+**Q6 — Resolved.** Rejected and undecided applications live only in Plone,
+and they are kept for as long as possible, with no purge. Plone never deletes
+an application by itself, so nothing needs to be built, and no
+`retention_expires_at` column is needed.
 
 **Q7 — Which majors count as a STEM field or licensed profession, and is
 `career_aspiration` sufficient on its own?** CSTEP eligibility is normally
@@ -342,13 +346,11 @@ today, and `career_aspiration` has no corresponding rule in
 `eligibility/rules.py`. Needs the program director's list of qualifying
 majors/professions before any major-based rule ships.
 
-**Q8 — What should `application_date` actually mean?** It currently holds the
-object's creation date, which is when the applicant *started a draft*, not
-when they applied — and `created_date` holds the same value, so one of the two
-is redundant. We'd suggest `application_date` = first `submit` transition,
-`created_date` = row/object creation. Both are `date`, so same-day
-applications cannot be ordered; if a waitlist ever needs that, one of them
-should be `timestamptz`.
+**Q8 — Resolved.** `application_date` is the date the student submits the
+form: the first `submit` transition, so resubmitting after a request for more
+information keeps the original date. `created_date` stays the date the draft
+was created. Both are `date`, so same-day applications cannot be ordered; if a
+waitlist ever needs that, one of them should be `timestamptz`.
 
 **Q9 — Is `current_grade` always an integer 7–12?** The live column is
 `integer`, so we write an int. A non-numeric value later (`'ungraded'`, a

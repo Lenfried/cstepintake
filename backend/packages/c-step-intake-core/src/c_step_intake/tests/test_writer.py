@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """Accepting an application inserts its PostgreSQL row, or is rolled back."""
+from datetime import date
+from DateTime import DateTime
 from unittest import mock
 
 from plone import api
@@ -228,6 +230,39 @@ class TestRollsBackOnCommit(ApplicationMixin, unittest.TestCase):
                 self.assertRaises(writer.RowNotWritten):
             transaction.commit()
         self.assertEqual('manual_review', self.state_after_commit_attempt())
+
+
+class TestRowDates(ApplicationMixin, unittest.TestCase):
+
+    layer = C_STEP_INTAKE_INTEGRATION_TESTING
+
+    def setUp(self):
+        self.make_submitted_application()
+        self.application.creation_date = DateTime('2026-01-05 10:00')
+
+    def set_first_submit_time(self, when):
+        history = self.application.workflow_history
+        [workflow_id] = list(history)
+        entries = [dict(entry) for entry in history[workflow_id]]
+        [first_submit] = [e for e in entries if e['action'] == 'submit']
+        first_submit['time'] = when
+        history[workflow_id] = tuple(entries)
+
+    def test_application_date_is_the_first_submit(self):
+        self.set_first_submit_time(DateTime('2026-02-01 09:00'))
+        self.transition('request_info')
+        self.transition('resubmit')
+        row = to_row(self.application)
+        self.assertEqual(date(2026, 2, 1), row['application_date'])
+        self.assertEqual(date(2026, 1, 5), row['created_date'])
+
+    def test_without_a_submit_it_is_the_creation_date(self):
+        history = self.application.workflow_history
+        [workflow_id] = list(history)
+        history[workflow_id] = tuple(
+            e for e in history[workflow_id] if e['action'] != 'submit')
+        row = to_row(self.application)
+        self.assertEqual(date(2026, 1, 5), row['application_date'])
 
 
 class TestInsertStatement(unittest.TestCase):

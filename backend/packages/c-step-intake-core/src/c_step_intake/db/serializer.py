@@ -69,8 +69,32 @@ def _student_id(obj):
     return format_student_id(IUUID(obj, None))
 
 
+def _transition_date(obj, action, first=False):
+    """Date of the latest (or first) ``action`` transition, or None.
+
+    Read from workflow history rather than recorded separately: the
+    transition is the event, and duplicating it into an annotation would give
+    two sources that can disagree.
+    """
+    workflow = api.portal.get_tool('portal_workflow')
+    history = workflow.getInfoFor(obj, 'review_history', ()) or ()
+    entries = history if first else reversed(history)
+    for entry in entries:
+        if entry.get('action') == action:
+            when = entry.get('time')
+            return when.asdatetime().date() if when else None
+    return None
+
+
 def _application_date(obj):
-    return obj.created().asdatetime().date()
+    """Date the student first submitted the application.
+
+    The first submit, so a student who resubmits after a request for more
+    information keeps the date they applied. Falls back to the creation date
+    for an application with no submit in its history.
+    """
+    submitted = _transition_date(obj, 'submit', first=True)
+    return submitted or obj.created().asdatetime().date()
 
 
 def _created_date(obj):
@@ -82,19 +106,8 @@ def _last_update(obj):
 
 
 def _accepted_date(obj):
-    """Date of the accept transition, or None if never accepted.
-
-    Read from workflow history rather than recorded separately: the
-    transition is the event, and duplicating it into an annotation would give
-    two sources that can disagree.
-    """
-    workflow = api.portal.get_tool('portal_workflow')
-    history = workflow.getInfoFor(obj, 'review_history', ()) or ()
-    for entry in reversed(history):
-        if entry.get('action') == 'accept':
-            when = entry.get('time')
-            return when.asdatetime().date() if when else None
-    return None
+    """Date of the latest accept transition, or None if never accepted."""
+    return _transition_date(obj, 'accept')
 
 
 def _program_status(obj):
