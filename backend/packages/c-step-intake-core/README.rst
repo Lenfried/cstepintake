@@ -53,9 +53,9 @@ manual review therefore changes the row but not the recorded decision.
 
 Each program writes to its **own** table (``step_student``, and tentatively
 ``cstep_student``). A row is written only when an application is **accepted**;
-undecided and rejected applications stay in Plone. After that the database owns
-the row, including ``program_status`` (enrolment status), so the hand-off must
-insert and never update. There is no ``program`` discriminator column -- the
+undecided and rejected applications stay in Plone. The row's ``program_status``
+(enrolment status) starts as ``Active``. After that the database owns the row,
+so the hand-off must insert and never update. There is no ``program`` discriminator column -- the
 program is implied by the table, which is why ``field_map.table_for(program)``
 has to travel alongside the row.
 
@@ -198,8 +198,8 @@ takes a crash or a storage failure at that exact point, but such a row has
 to be found and fixed by hand.
 
 Failures are logged with the object path, the table and the PostgreSQL error
-code and column (for example ``SQLSTATE 22P02, column_name=zip_code``), never
-the error text, which can quote applicant data.
+code and column (for example ``SQLSTATE 23502, column_name=exit_date``),
+never the error text, which can quote applicant data.
 
 Configuration:
 
@@ -229,10 +229,8 @@ Configuration:
 - **Timeouts:** 5 seconds to connect and 5 seconds per statement, because
   the staff member's click waits for the insert.
 
-Before go-live, IT must change ``zip_code`` to ``text`` (see
-``docs/field_mapping.md`` section 7). Until then, a ZIP+4 is refused, so
-that application cannot be accepted, and a leading zero (``06390``) is
-silently dropped.
+``zip_code`` is ``text`` on the live table and must stay so: as an integer,
+a ZIP+4 could not be stored and a leading zero (``06390``) would be lost.
 
 
 Enabling CSTEP

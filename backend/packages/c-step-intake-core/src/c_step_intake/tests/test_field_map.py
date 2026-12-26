@@ -59,13 +59,14 @@ class TestFieldMap(unittest.TestCase):
         mapping = self._by_column('accepted_date')
         self.assertEqual(field_map.BOTH, mapping.programs)
 
-    def test_program_status_is_never_written(self):
-        # Enrolment status belongs to the database side; see NOT_POPULATED.
-        self.assertIn('program_status', field_map.NOT_POPULATED)
-        for program in (field_map.STEP, field_map.CSTEP):
-            self.assertNotIn(
-                'program_status',
-                [m.column for m in field_map.columns_for(program)])
+    def test_program_status_starts_active(self):
+        # A row is written only on acceptance, so it starts as Active; after
+        # that the database side owns it.
+        self.assertEqual('Active', field_map.STATUS_ON_ACCEPT)
+        mapping = self._by_column('program_status')
+        self.assertEqual(field_map.BOTH, mapping.programs)
+        self.assertIsNone(mapping.field)
+        self.assertNotIn('program_status', field_map.NOT_POPULATED)
 
     def test_production_tables(self):
         # Spelled out here, not read from TABLES: the writer test takes its

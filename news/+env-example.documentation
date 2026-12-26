@@ -1,0 +1,1 @@
+`.env.example` lists the backend settings, with what the production student database needs before its connection string is set: a database account with `INSERT` and `SELECT (student_id)` on `step_student`, the table as it is now, the TLS question for IT, and network access.

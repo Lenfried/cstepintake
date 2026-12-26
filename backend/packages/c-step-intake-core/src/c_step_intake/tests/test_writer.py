@@ -133,6 +133,7 @@ class TestWriteRows(ApplicationMixin, unittest.TestCase):
                                     tuple(row)),
             tuple(row.values()))
         self.assertIsNotNone(row['accepted_date'])
+        self.assertEqual('Active', row['program_status'])
         [manager], _kwargs = join.call_args
         self.assertIsInstance(manager, writer.RowDataManager)
         # Committed only when the transaction votes.

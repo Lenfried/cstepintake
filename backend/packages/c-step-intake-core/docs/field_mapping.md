@@ -215,12 +215,12 @@ are not yet decided — see Q7.
 | Source | Column | Type |
 |---|---|---|
 | date of the `accept` transition | `accepted_date` | `date` |
+| `Active` (`field_map.STATUS_ON_ACCEPT`) | `program_status` | `text` |
 
-`program_status` is **not written by this add-on.** It tracks a student's
-enrolment (`exit_date` sits beside it), and it is null until acceptance. The
-insert that creates the row on acceptance sets its starting value, or a column
-`DEFAULT` does, and after that only the database side changes it. IT should
-say what the starting value is.
+`program_status` tracks a student's enrolment (`exit_date` sits beside it).
+A row is written only on acceptance, so the insert always writes `Active`.
+After that only the database side changes it; the insert never overwrites an
+existing row.
 
 `accepted_date` is read from workflow history rather than recorded separately:
 the transition is the event, and duplicating it into an annotation would give
@@ -231,18 +231,15 @@ database (the live table has no columns for them). Full decision history,
 including `rules_version`, stays in Plone annotations, so a past outcome can
 still be explained to an auditor from there.
 
-`exit_date` and `program_status` exist on the table but this add-on never
-writes them — they belong to enrolment, after acceptance. Both are listed in
-`field_map.NOT_POPULATED`.
+`exit_date` exists on the table but this add-on never writes it: it belongs
+to enrolment, after acceptance. It is listed in `field_map.NOT_POPULATED`.
 
 ---
 
 ## 7. Columns IT needs to add or change
 
-`zip_code` must become `text` before go-live; nothing else is required. All 34 columns of `step_student` are
-mapped except `exit_date` and `program_status`, which belong to enrolment and
-are never written by this add-on. IT should say what `program_status` starts as
-for a new row, or give the column a `DEFAULT`.
+Nothing is required. All 34 columns of `step_student` are mapped except
+`exit_date`, which belongs to enrolment and is never written by this add-on.
 
 ### Deferred
 
@@ -257,11 +254,11 @@ later:
 | `decided_at` | `timestamptz` | Plone decision record |
 | `rules_version` | `text` | Plone decision record |
 
-### Change before go-live
+### Must stay `text`
 
-| Column | Live type | Needs | Why |
-|---|---|---|---|
-| `zip_code` | `integer` | `text` | **Data loss otherwise.** ZIP+4 (`11451-0001`) cannot be stored, and leading zeros are destroyed — NY's own `06390` becomes `6390`. A ZIP is an identifier, never an arithmetic operand. The form stores text and we write text. |
+`zip_code` is `text` on the live table. Keep it that way: as an `integer`, a
+ZIP+4 (`11451-0001`) could not be stored and a leading zero would be lost
+(`06390` would become `6390`). The form stores text and we write text.
 
 ### Handled in the serializer
 
@@ -360,7 +357,7 @@ first.
 
 **Q10 — Resolved.** `program_status` is enrolment status, owned by the
 database side. Rows are inserted only on acceptance, so the column never holds
-an application state. Still open: what value a new row starts with.
+an application state, and a new row starts as `Active`.
 
 ---
 
