@@ -63,11 +63,6 @@ debug-settings:  ## Debug settings
 	@echo "EXAMPLE_CONTENT_FOLDER: $(EXAMPLE_CONTENT_FOLDER)"
 	@echo "IMAGE_NAME: $(IMAGE_NAME)"
 
-mxdev:
-	@echo "$(GREEN)==> Run mxdev to get deps from source$(RESET)"
-	@uvx mxdev[uv] -c mx.ini
-	@rm requirements-mxdev.txt
-
 ############################################
 # Config
 ############################################
@@ -92,7 +87,7 @@ sync: update-constraints ## Sync project dependencies
 	@uv sync
 
 .PHONY: install
-install: mxdev sync config ## Install Plone and dependencies
+install: sync config ## Install Plone and dependencies
 
 .PHONY: clean
 clean: ## Clean installation and instance
