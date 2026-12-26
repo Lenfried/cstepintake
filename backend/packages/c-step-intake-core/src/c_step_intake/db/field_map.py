@@ -77,10 +77,12 @@ APPLICATIONS = (
                  'uses (04e42317-bea7-44c6-964b-aa6944518988). Opaque by '
                  'design; stable for the life of the application.'),
     Mapping('application_date', 'date', BOTH,
-            note='Object creation date. See field_mapping.md Q8: arguably '
-                 'should be the first-submit date instead.'),
+            note='Date of the first submit transition: when the student '
+                 'applied, kept if they resubmit. The creation date if '
+                 'there is no submit in the workflow history.'),
     Mapping('created_date', 'date', BOTH,
-            note='Object creation date; same value as application_date today.'),
+            note='Object creation date: when the student started the '
+                 'draft.'),
     Mapping('last_update', 'date', BOTH, note='Object modification date.'),
 
     # --- identity -------------------------------------------------------

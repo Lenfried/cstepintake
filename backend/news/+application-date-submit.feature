@@ -1,0 +1,1 @@
+`application_date` in the inserted row is now the date the student first submitted the application, instead of the date the draft was created. Resubmitting after a request for more information keeps the original date. `created_date` is still the draft's creation date.
