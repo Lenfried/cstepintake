@@ -46,7 +46,8 @@ mxdev had nothing left to fetch, so the mxdev step, its `make mxdev` target and 
 Both Dockerfiles now run `uv sync --locked`, which installs exactly what `uv.lock` lists
 and stops the build if `uv.lock` no longer matches `pyproject.toml`.
 If that happens, run `uv lock` in `backend` and commit the updated `uv.lock`.
-To install a package from git, add it to `[tool.uv.sources]` in `backend/pyproject.toml`.
+To install a package from git, add its name to `dependencies` in `backend/pyproject.toml`,
+point it at the repository under `[tool.uv.sources]`, then run `uv lock` in `backend` and commit `uv.lock`.
 
 ## Known problems
 
